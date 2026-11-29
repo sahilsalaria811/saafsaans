@@ -1,0 +1,21 @@
+# SaafSaans
+
+> Live air quality (India NAQI scale) for any Indian city or your exact location, the cleanest hours to step out, and a Gemini-written day plan that cuts a family's smog exposure, with the direct PM2.5 and CO2 effect of each change.
+
+SaafSaans is a free web app for Indian cities in smog season. It reads live pollutant data, converts it to India's National Air Quality Index (CPCB), and turns it into practical decisions for a household.
+
+## What it does
+- Live AQI with the six NAQI pollutants (PM2.5, PM10, NO2, ozone, SO2, CO), wind, temperature and humidity.
+- A 24-hour AQI forecast with the cleanest two-hour window and the most polluted one.
+- A personalised day plan from Google Gemini, built around the household (children, elderly, asthma, commute, home setup).
+- An impact lab that shows how much PM2.5 inhaled and commute CO2 each swap saves.
+- An assistant that answers air questions in English or Hindi, grounded in the live data.
+
+## Data sources
+- Open-Meteo Air Quality API (Copernicus CAMS) for pollutants and forecasts.
+- Open-Meteo for weather and wind.
+- India NAQI breakpoints from the Central Pollution Control Board (CPCB).
+
+## Notes
+- Guidance only, not medical advice. In an emergency in India, call 112.
+- No account is needed. Household details stay in the browser and are only sent to build the plan.

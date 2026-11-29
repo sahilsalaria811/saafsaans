@@ -1,0 +1,124 @@
+# SaafSaans: Urban Air Quality Assistant
+
+**PromptWars Virtual, Challenge 6.** A GenAI assistant that helps families and communities get through severe winter smog. It reads the live air for your street, builds a low-emission day plan around it with Gemini, and shows the direct impact of every choice in numbers.
+
+"Saaf saans" means "clean breath" in Hindi.
+
+## Chosen vertical
+
+Urban air quality and public health for Indian cities during smog season. The persona is a household decision-maker (parent, carer, working commuter) who needs to know three things each morning: how bad is it, what should we do differently today, and does it actually make a difference.
+
+## How the solution works
+
+One page that reads top to bottom, with a menu that jumps to each part and an assistant that is always one tap away:
+
+- **Air now.** A full-bleed photograph of a green city whose haze follows the live AQI band, with white airflow lines that move with the real wind. On it sit a speedometer-style AQI gauge, the six pollutants, temperature, humidity and a 24-hour AQI line coloured by band, with the cleanest window shaded and an hour readout on hover. A floating wind compass stays in the corner as you scroll: it points the way the wind blows, sways with its strength and, when tapped, says what the wind means for smog. Search with suggestions as you type, or tap **Near me** to read the air for your exact area (the field fills in with your neighbourhood's name).
+- **Three actions.** Cards that jump to the forecast, open the plan builder or go to the impact lab.
+1. **Forecast.** A 24-hour chart with the cleanest and most polluted two-hour windows marked.
+2. **My plan.** The section shows what today costs your household as things stand (in cigarettes, PM2.5 and CO₂). **Build my plan** opens four short steps in a dialog. Gemini then writes today's routine, indoor fixes, cleaner swaps and neighbour actions, each with its impact. The plan opens in a side panel: a timeline coloured by the forecast for each hour, with the cleanest window highlighted, and one tap to share it on WhatsApp or copy it. The page keeps a short card with the next steps, so it never grows long.
+3. **Impact.** Tick the changes you could make and watch your inhaled PM2.5, cigarette-equivalent and commute CO₂ change. Pledge them with your city.
+- **Clear sky.** The "after" picture, with the calls to act and plain answers on data sources, the AQI maths, how the plan is written and privacy.
+
+**Ask SaafSaans** (in the menu and as a floating button) opens a chat grounded in the same live readings.
+
+## What it does
+
+| Challenge requirement | How SaafSaans meets it |
+| --- | --- |
+| Tailored to location | Search any city with as-you-type suggestions (Indian places first), or use device location, which is named down to the neighbourhood. If location access was already granted, the page reads your area on arrival without a prompt. Live AQI on the India NAQI scale, six pollutants, live wind and weather, a 24-hour forecast chart, and the cleanest and dirtiest two-hour windows. The hero photograph's haze thickens with the AQI band and its airflow follows the real wind. |
+| Tailored to lifestyle | A short household form: who is at home (children, elders, asthma, heart, pregnancy), commute mode and distance, cooking fuel, exercise, purifier, mask. |
+| Low-emission daily routines | Gemini writes an hour-by-hour routine anchored to the day's real clean and dirty windows. |
+| Indoor air quality hacks | Low-cost fixes that work in Indian homes: fan-filter, sealing gaps, wet mopping, cooking exhaust. |
+| Sustainable alternatives | "Swap this for that" suggestions for commute, cooking, heating and waste. |
+| Clearly explains the direct impact | Every recommendation carries an **Impact** line. The Impact Lab lets you tick changes and watch inhaled PM2.5, cigarette-equivalent and commute CO₂ update live. |
+| Families and communities | Sensitive-member aware advice, neighbour actions, and an anonymous city pledge counter. |
+| Language access | Plans and chat answers in English, Hindi, Bengali, Marathi, Tamil, Telugu or Punjabi. |
+
+## Approach and logic
+
+```
+Browser (Next.js, React 19)
+   |  /api/air      -> lib/air.ts        Google Air Quality API (current) + Open-Meteo CAMS (forecast, wind, weather)
+   |  /api/geocode  -> lib/air.ts        place search (Open-Meteo) and area names for coordinates (Google Geocoding, then OpenStreetMap)
+   |                   lib/aqi.ts        India NAQI sub-indices, category, clean/dirty windows
+   |  /api/plan     -> lib/assistant.ts  Gemini with a JSON schema, grounded in a DATA block
+   |  /api/chat     -> lib/assistant.ts  Gemini follow-ups with the same grounding
+   |  /api/pledges  -> lib/pledges.ts    Cloud Firestore aggregate counters
+   |
+   +- lib/impact.ts  one deterministic exposure model shared by server and browser
+```
+
+1. **Measure.** The server fetches pollutant concentrations and converts them to India's NAQI (the worst pollutant sub-index wins). It scans the forecast for the cleanest and dirtiest two-hour windows in waking hours.
+2. **Quantify.** `lib/impact.ts` estimates the household's inhaled PM2.5 dose and commute CO₂, then computes the effect of each relevant change (metro instead of scooter, N95, purifier, sealed windows, indoor exercise, cleaner cooking fuel).
+3. **Generate.** Gemini receives the readings (including whether the air is still and trapping smog), the household profile and those *pre-computed* impact numbers, and returns a plan that conforms to a JSON schema. Because the numbers come from code, the model explains them instead of inventing them.
+4. **Verify and degrade gracefully.** Model output is parsed, bounded and sanitised. Requests fail over across a chain of Gemini models with a per-model timeout when one is overloaded. If every model is unavailable or returns something malformed, a deterministic rules engine produces the same plan shape, so the app always answers.
+5. **Act together.** Households can pledge their chosen changes. Only anonymous per-city counters are stored.
+
+### Impact model
+
+A simple, transparent exposure model, stated in the UI as an estimate:
+
+`dose = Σ (PM2.5 concentration where you are × breathing rate × hours)` across commute, exercise, cooking and time indoors.
+
+- Indoor PM2.5 is 70% of outdoor with windows open, 50% when shut and sealed, and 40% of that with a HEPA purifier or fan-filter.
+- In-transit exposure and CO₂ per passenger-km vary by mode (for example scooter 1.3× ambient and 45 g/km, metro 0.5× and 20 g/km, solo car 170 g/km).
+- A fitted N95 passes about 30% of particles in real-world use.
+- 22 µg/m³ of PM2.5 over 24 hours is roughly one cigarette (Berkeley Earth).
+
+All factors live in one file (`lib/impact.ts`) with unit tests.
+
+## Google services
+
+| Service | Use |
+| --- | --- |
+| **Gemini API** (`@google/genai`) | Structured plan generation with `responseJsonSchema`, multilingual output, grounded follow-up chat. |
+| **Google Air Quality API** (Maps Platform) | Current pollutant concentrations when `GOOGLE_MAPS_API_KEY` is set. |
+| **Google Geocoding API** (Maps Platform) | Names the neighbourhood for **Near me** when the same key is set. OpenStreetMap Nominatim is the fallback. |
+| **Cloud Firestore** (Firebase Admin SDK) | Anonymous neighbourhood pledge counters with atomic increments. Rules deny all direct client access. |
+| **Cloud Run** | Container hosting via the included multi-stage `Dockerfile`. Can use the service account for Gemini, so no API key is stored. |
+
+Open-Meteo (CAMS) provides the hourly forecast and is the automatic fallback for current readings.
+
+## Run it
+
+```bash
+npm install
+cp .env.example .env.local   # add GEMINI_API_KEY
+npm run dev
+```
+
+Open http://localhost:3000. Without a Gemini key the app still works using the rules engine.
+
+```bash
+npm test          # 111 unit and route tests (Vitest)
+npm run lint
+npm run typecheck
+npm run build
+```
+
+### Deploy to Cloud Run
+
+```bash
+gcloud run deploy saafsaans --source . --region asia-south1 --allow-unauthenticated \
+  --set-env-vars GEMINI_API_KEY=YOUR_KEY,PLEDGE_STORE=firestore,SITE_URL=https://YOUR-SERVICE-URL
+```
+
+## Quality notes
+
+- **Security.** API keys stay on the server. Strict CSP (scripts, images, fonts and connections limited to this origin), `nosniff`, frame denial, HSTS and `Cross-Origin-Opener-Policy` headers. Images are served only from local files. Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header so no shared cache keeps them. Every input is validated and bounded on the server (enums, numeric ranges, text length, body size). Per-client rate limits on every route. User notes are passed to the model as data with an explicit instruction not to follow them. Model output is rendered as text only and normalised to the house style (no em or en dashes). Errors never leak internals.
+- **Efficiency.** Statically prerendered page with client islands, ten-minute server cache for air data keyed by rounded coordinates, HTTP cache headers, standalone container output. Photographs are served as AVIF or WebP at the right size with blur placeholders, and only the hero loads eagerly. The airflow canvas caps its particle count, runs outside React, pauses when the tab is hidden or the hero is off-screen, and draws one still frame under reduced motion. Upstream calls time out, retry once, and fall back to the last good reading for up to six hours if a provider is down.
+- **Testing.** NAQI maths, the AQI gauge geometry, the impact model, validation, Gemini prompt grounding, model failover and fallbacks, upstream failures, rate limiting, chart geometry and every route handler are covered with mocked network calls.
+- **Accessibility.** Semantic landmarks, skip link, labelled controls, visible focus, 44 px targets, live regions for results, an ARIA combobox for place search, a native modal dialog with a labelled step indicator for the plan builder, a keyboard-operable chart with a table alternative, native disclosure FAQ, a focus-managed assistant dialog, colour never used alone, light and dark themes with AA contrast, and full `prefers-reduced-motion` support.
+- **SEO.** Title, description, canonical, Open Graph and Twitter cards with a share image, `robots.txt`, `sitemap.xml`, a web manifest, `en-IN` language, and JSON-LD for the web app and the FAQ.
+
+## Assumptions
+
+- AQI uses current concentrations with NAQI breakpoints, so it is indicative rather than the official 24-hour average.
+- The impact model uses rounded factors from published ranges. It is for comparing choices, not for medical or regulatory use.
+- Pledge counts use an in-memory store unless `PLEDGE_STORE=firestore` is set.
+- Rate limits and caches are per instance.
+- This is guidance, not medical advice.
+
+## Credits
+
+Photographs from [Unsplash](https://unsplash.com) under the Unsplash License, served from `public/images`.

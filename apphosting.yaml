@@ -1,0 +1,19 @@
+# Firebase App Hosting settings for SaafSaans. Secrets live in Cloud Secret Manager, never in this file.
+runConfig:
+  minInstances: 0
+  maxInstances: 3
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  # Canonical address for metadata, sitemap and robots. Needed at build time too.
+  - variable: SITE_URL
+    value: https://saafsaans--saaf-saans.asia-south1.hosted.app
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability:
+      - RUNTIME

@@ -28,7 +28,19 @@ const best: TimeWindow = { start: "t14", startHour: 14, endHour: 16, aqi: 110 };
 afterEach(() => vi.unstubAllGlobals());
 
 const renderSheet = (props: Partial<Parameters<typeof PlanSheet>[0]> = {}) =>
-  render(<PlanSheet open onClose={() => {}} onEdit={() => {}} plan={plan} placeName="Pune" nowHour={19} forecast={forecast} best={best} {...props} />);
+  render(
+    <PlanSheet
+      open
+      onClose={() => {}}
+      onEdit={() => {}}
+      plan={plan}
+      placeName="Pune"
+      nowHour={19}
+      forecast={forecast}
+      best={best}
+      {...props}
+    />,
+  );
 
 describe("Plan side panel", () => {
   it("greets by local time and shows the plan with the cleanest window marked", () => {

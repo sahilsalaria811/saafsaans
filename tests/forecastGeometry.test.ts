@@ -19,7 +19,7 @@ describe("niceMax", () => {
 
 describe("buildBars", () => {
   const data = hours([300, 280, 120, 90, 110, 350, 360, 200]);
-  const chart = buildBars(data, windowAt(2, 105), windowAt(5, 355), 800, 300);
+  const chart = buildBars(data, { best: windowAt(2, 105), worst: windowAt(5, 355) }, { width: 800, height: 300 });
 
   it("draws one bar per hour inside the plot area", () => {
     expect(chart.bars).toHaveLength(data.length);
@@ -48,7 +48,7 @@ describe("buildBars", () => {
   });
 
   it("omits unknown windows and survives narrow widths and clean air", () => {
-    const narrow = buildBars(hours([5, 8, 12]), null, null, 280, 200);
+    const narrow = buildBars(hours([5, 8, 12]), { best: null, worst: null }, { width: 280, height: 200 });
     expect(narrow.best).toBeNull();
     expect(narrow.worst).toBeNull();
     expect(narrow.bars.every((b) => b.h >= 4 && Number.isFinite(b.x))).toBe(true);
@@ -59,7 +59,7 @@ describe("buildSpark", () => {
   const data = hours([300, 280, 120, 90, 110, 350, 360, 200]);
 
   it("spans the full width and keeps every point inside the padded box", () => {
-    const spark = buildSpark(data, windowAt(2, 105), 120, 32, 3);
+    const spark = buildSpark(data, windowAt(2, 105), { width: 120, height: 32, pad: 3 });
     expect(spark.points[0].x).toBe(0);
     expect(spark.points.at(-1)!.x).toBeCloseTo(120);
     for (const p of spark.points) {
@@ -70,15 +70,15 @@ describe("buildSpark", () => {
   });
 
   it("puts the highest AQI at the top and the lowest at the bottom", () => {
-    const spark = buildSpark(data, null, 120, 32, 3);
+    const spark = buildSpark(data, null, { width: 120, height: 32, pad: 3 });
     expect(spark.points[6].y).toBeCloseTo(3);
     expect(spark.points[3].y).toBeCloseTo(29);
   });
 
   it("marks the cleanest window and copes with flat or empty data", () => {
-    expect(buildSpark(data, windowAt(2, 105), 120, 32).best).not.toBeNull();
-    expect(buildSpark(hours([80, 80, 80]), null, 120, 32).points.every((p) => p.y === 16)).toBe(true);
-    expect(buildSpark([], null, 120, 32).path).toBe("");
+    expect(buildSpark(data, windowAt(2, 105), { width: 120, height: 32 }).best).not.toBeNull();
+    expect(buildSpark(hours([80, 80, 80]), null, { width: 120, height: 32 }).points.every((p) => p.y === 16)).toBe(true);
+    expect(buildSpark([], null, { width: 120, height: 32 }).path).toBe("");
   });
 });
 

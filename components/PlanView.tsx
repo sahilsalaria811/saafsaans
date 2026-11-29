@@ -60,7 +60,10 @@ export function PlanView({ plan, forecast, best }: { plan: Plan; forecast: Forec
                 <p className="tabular pt-3 text-right text-sm font-semibold leading-tight text-accent">{step.time}</p>
                 <div className="relative flex justify-center" aria-hidden="true">
                   {level !== null ? (
-                    <span className="relative z-10 mt-4 size-3 rounded-full ring-4 ring-surface" style={{ background: `var(--aqi-${level})` }} />
+                    <span
+                      className="relative z-10 mt-4 size-3 rounded-full ring-4 ring-surface"
+                      style={{ background: `var(--aqi-${level})` }}
+                    />
                   ) : (
                     <span className="relative z-10 mt-4 size-3 rounded-full border-2 border-accent bg-surface ring-4 ring-surface" />
                   )}

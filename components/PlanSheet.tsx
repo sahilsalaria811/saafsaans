@@ -90,13 +90,24 @@ export function PlanSheet({
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            <h2 ref={titleRef} id={titleId} tabIndex={-1} className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-balance outline-none">
+            <h2
+              ref={titleRef}
+              id={titleId}
+              tabIndex={-1}
+              className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-balance outline-none"
+            >
               {plan.headline}
             </h2>
             <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{plan.riskSummary}</p>
             <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-muted">
-              {plan.source === "gemini" ? <Sparkle className="size-3.5 text-accent" weight="fill" aria-hidden="true" /> : <Info className="size-3.5" aria-hidden="true" />}
-              {plan.source === "gemini" ? "Written by Gemini from live readings and your household" : "Built from our rule set while the AI model was unavailable"}
+              {plan.source === "gemini" ? (
+                <Sparkle className="size-3.5 text-accent" weight="fill" aria-hidden="true" />
+              ) : (
+                <Info className="size-3.5" aria-hidden="true" />
+              )}
+              {plan.source === "gemini"
+                ? "Written by Gemini from live readings and your household"
+                : "Built from our rule set while the AI model was unavailable"}
             </p>
           </header>
 
@@ -120,7 +131,11 @@ export function PlanSheet({
               onClick={copy}
               className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium transition-colors duration-200 hover:bg-surface-2"
             >
-              {copied ? <CheckCircle className="size-4.5 text-accent" weight="fill" aria-hidden="true" /> : <Copy className="size-4.5" aria-hidden="true" />}
+              {copied ? (
+                <CheckCircle className="size-4.5 text-accent" weight="fill" aria-hidden="true" />
+              ) : (
+                <Copy className="size-4.5" aria-hidden="true" />
+              )}
               {copied ? "Copied" : "Copy"}
             </button>
             <button

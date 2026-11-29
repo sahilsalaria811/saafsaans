@@ -71,7 +71,9 @@ export function Chat({ chat, placeName }: { chat: ChatState; placeName: string }
       >
         {turns.length === 0 && (
           <div>
-            <p className="text-sm text-muted">Ask anything about today&apos;s air in {placeName}. Answers use the live readings and your household.</p>
+            <p className="text-sm text-muted">
+              Ask anything about today&apos;s air in {placeName}. Answers use the live readings and your household.
+            </p>
             <ul className="mt-4 grid gap-2">
               {STARTERS.map((s) => (
                 <li key={s}>

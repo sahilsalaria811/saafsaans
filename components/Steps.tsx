@@ -69,13 +69,23 @@ export function Steps({ onPlan }: { onPlan: () => void }) {
                 <span className="grid size-12 place-items-center rounded-field bg-accent-soft text-accent transition-colors duration-300 group-hover:bg-white/15 group-hover:text-white group-focus-visible:bg-white/15 group-focus-visible:text-white">
                   {a.icon}
                 </span>
-                <span className="font-mono text-xs text-muted transition-colors duration-300 group-hover:text-white/60 group-focus-visible:text-white/60">{a.n}</span>
+                <span className="font-mono text-xs text-muted transition-colors duration-300 group-hover:text-white/60 group-focus-visible:text-white/60">
+                  {a.n}
+                </span>
               </span>
-              <span className="mt-6 block text-xl font-semibold tracking-tight transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">{a.title}</span>
-              <span className="mt-2 block flex-1 text-[0.95rem] leading-relaxed text-muted transition-colors duration-300 group-hover:text-white/80 group-focus-visible:text-white/80">{a.body}</span>
+              <span className="mt-6 block text-xl font-semibold tracking-tight transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">
+                {a.title}
+              </span>
+              <span className="mt-2 block flex-1 text-[0.95rem] leading-relaxed text-muted transition-colors duration-300 group-hover:text-white/80 group-focus-visible:text-white/80">
+                {a.body}
+              </span>
               <span className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors duration-300 group-hover:bg-white group-hover:text-forest group-focus-visible:bg-white group-focus-visible:text-forest">
                 {a.cta}
-                <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" weight="bold" aria-hidden="true" />
+                <ArrowRight
+                  className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  weight="bold"
+                  aria-hidden="true"
+                />
               </span>
             </button>
           </Reveal>

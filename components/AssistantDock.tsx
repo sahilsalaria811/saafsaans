@@ -110,7 +110,11 @@ export function AssistantDock({
         aria-label={open ? "Close assistant" : "Ask SaafSaans"}
         className={`safe-bottom safe-right fixed z-40 inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-medium shadow-float transition duration-300 hover:brightness-110 active:scale-[0.97] sm:px-5 ${overFooter ? "bg-white text-forest" : "bg-accent text-accent-ink"} ${open ? "max-sm:hidden" : ""}`}
       >
-        {open ? <X className="size-5" weight="bold" aria-hidden="true" /> : <ChatCircleText className="size-5" weight="fill" aria-hidden="true" />}
+        {open ? (
+          <X className="size-5" weight="bold" aria-hidden="true" />
+        ) : (
+          <ChatCircleText className="size-5" weight="fill" aria-hidden="true" />
+        )}
         <span className="hidden sm:inline">{open ? "Close" : "Ask SaafSaans"}</span>
       </button>
     </>

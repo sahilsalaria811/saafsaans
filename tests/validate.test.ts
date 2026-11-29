@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PROFILE } from "@/lib/impact";
-import { ValidationError, citySlug, cleanText, parseChatRequest, parseCoords, parsePlanRequest, parsePledgeRequest, parseProfile, parseQuery } from "@/lib/validate";
+import {
+  ValidationError,
+  citySlug,
+  cleanText,
+  parseChatRequest,
+  parseCoords,
+  parsePlanRequest,
+  parsePledgeRequest,
+  parseProfile,
+  parseQuery,
+} from "@/lib/validate";
 
 describe("cleanText", () => {
   it("strips control characters, collapses whitespace and caps length", () => {
@@ -15,7 +25,14 @@ describe("parseCoords", () => {
     expect(parseCoords("28.6", 77.2)).toEqual({ lat: 28.6, lon: 77.2 });
   });
 
-  it.each([[91, 0], [0, 181], ["abc", 0], [null, 0], ["", 0], [Number.POSITIVE_INFINITY, 0]])("rejects %s, %s", (lat, lon) => {
+  it.each([
+    [91, 0],
+    [0, 181],
+    ["abc", 0],
+    [null, 0],
+    ["", 0],
+    [Number.POSITIVE_INFINITY, 0],
+  ])("rejects %s, %s", (lat, lon) => {
     expect(() => parseCoords(lat, lon)).toThrow(ValidationError);
   });
 });

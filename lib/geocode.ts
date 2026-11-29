@@ -27,7 +27,11 @@ interface NominatimReverse {
 
 /** True when two place names are the same apart from case, punctuation or doubled letters ("Mattaur", "Mataur"). */
 function sameName(a: string, b: string): boolean {
-  const squash = (v: string) => v.toLowerCase().replace(/[^a-z]/g, "").replace(/(.)\1+/g, "$1");
+  const squash = (v: string) =>
+    v
+      .toLowerCase()
+      .replace(/[^a-z]/g, "")
+      .replace(/(.)\1+/g, "$1");
   return squash(a) === squash(b);
 }
 
@@ -44,7 +48,10 @@ async function reverseFromGoogle(lat: number, lon: number, apiKey: string): Prom
   if (data.status !== "OK") return null;
   const parts = data.results?.[0]?.address_components ?? [];
   const pick = (...types: string[]) => parts.find((p) => types.some((t) => p.types?.includes(t)))?.long_name;
-  const name = areaLabel(pick("sublocality_level_1", "sublocality", "neighborhood"), pick("locality", "administrative_area_level_3", "administrative_area_level_2"));
+  const name = areaLabel(
+    pick("sublocality_level_1", "sublocality", "neighborhood"),
+    pick("locality", "administrative_area_level_3", "administrative_area_level_2"),
+  );
   if (!name) return null;
   return { name, region: [pick("administrative_area_level_1"), pick("country")].filter(Boolean).join(", "), lat, lon };
 }
@@ -57,7 +64,10 @@ async function reverseFromNominatim(lat: number, lon: number): Promise<PlaceResu
     headers: { "User-Agent": "SaafSaans/1.0 (urban air quality assistant)" },
   });
   const a = data.address ?? {};
-  const name = areaLabel(a.suburb ?? a.neighbourhood ?? a.city_district ?? a.quarter, a.city ?? a.town ?? a.village ?? a.state_district ?? a.county);
+  const name = areaLabel(
+    a.suburb ?? a.neighbourhood ?? a.city_district ?? a.quarter,
+    a.city ?? a.town ?? a.village ?? a.state_district ?? a.county,
+  );
   if (!name) return null;
   return { name, region: [a.state, a.country].filter(Boolean).join(", "), lat, lon };
 }

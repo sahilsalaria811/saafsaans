@@ -102,7 +102,8 @@ function createField(canvas: HTMLCanvasElement) {
 
   /** Flow direction at a point: the wind bearing bent by a cheap layered-sine curl. */
   const angleAt = (p: Params, x: number, y: number, t: number) =>
-    Math.atan2(p.dirY, p.dirX) + p.curl * (Math.sin(x * 0.004 + t * 0.00021) + Math.cos(y * 0.005 - t * 0.00016) + Math.sin((x + y) * 0.0025));
+    Math.atan2(p.dirY, p.dirX) +
+    p.curl * (Math.sin(x * 0.004 + t * 0.00021) + Math.cos(y * 0.005 - t * 0.00016) + Math.sin((x + y) * 0.0025));
 
   const stroke = (p: Params, alpha: number) => {
     ctx.strokeStyle = `rgba(${p.r | 0}, ${p.g | 0}, ${p.b | 0}, ${alpha})`;

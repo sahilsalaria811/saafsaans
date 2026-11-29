@@ -15,7 +15,11 @@ const STEPS = ["Household", "Commute", "At home", "Details"] as const;
  * The lines describe real steps of the request; the last one stays active until the plan arrives.
  */
 function Writing({ bestLabel }: { bestLabel: string }) {
-  const lines = ["Reading today's air and forecast", `Planning around your cleanest window, ${bestLabel}`, "Adding the impact of every step"];
+  const lines = [
+    "Reading today's air and forecast",
+    `Planning around your cleanest window, ${bestLabel}`,
+    "Adding the impact of every step",
+  ];
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setShown((n) => Math.min(n + 1, lines.length - 1)), 1400);
@@ -27,8 +31,14 @@ function Writing({ bestLabel }: { bestLabel: string }) {
       <p className="mt-1 text-sm text-muted">Gemini is reading the live readings for your household. This takes a few seconds.</p>
       <ol className="mt-6 grid gap-3">
         {lines.map((line, i) => (
-          <li key={line} className={`flex items-center gap-3 text-sm transition-opacity duration-300 ${i <= shown ? "opacity-100" : "opacity-35"}`}>
-            <span className={`grid size-6 shrink-0 place-items-center rounded-full ${i < shown ? "bg-accent text-accent-ink" : "border border-line-strong"}`} aria-hidden="true">
+          <li
+            key={line}
+            className={`flex items-center gap-3 text-sm transition-opacity duration-300 ${i <= shown ? "opacity-100" : "opacity-35"}`}
+          >
+            <span
+              className={`grid size-6 shrink-0 place-items-center rounded-full ${i < shown ? "bg-accent text-accent-ink" : "border border-line-strong"}`}
+              aria-hidden="true"
+            >
               {i < shown ? (
                 <Check className="size-3.5" weight="bold" />
               ) : i === shown ? (
@@ -143,7 +153,10 @@ export function PlanWizard({
           <ol className="mt-4 grid grid-cols-4 gap-1.5" aria-label="Progress">
             {STEPS.map((label, i) => (
               <li key={label} className="min-w-0">
-                <span className={`block h-1.5 rounded-full transition-colors duration-300 ${i <= step ? "bg-accent" : "bg-surface-3"}`} aria-hidden="true" />
+                <span
+                  className={`block h-1.5 rounded-full transition-colors duration-300 ${i <= step ? "bg-accent" : "bg-surface-3"}`}
+                  aria-hidden="true"
+                />
                 <span className={`mt-1.5 hidden truncate text-xs sm:block ${i === step ? "font-medium text-ink" : "text-muted"}`}>
                   {label}
                   {i < step && <span className="sr-only"> (done)</span>}

@@ -20,8 +20,8 @@ describe("AQI gauge geometry", () => {
   });
 
   it("uses the large-arc flag only for sweeps over 180 degrees", () => {
-    expect(arcPath(100, 100, 50, -120, 120)).toContain(" 0 1 1 ");
-    expect(arcPath(100, 100, 50, -120, 0)).toContain(" 0 0 1 ");
+    expect(arcPath({ cx: 100, cy: 100, r: 50 }, -120, 120)).toContain(" 0 1 1 ");
+    expect(arcPath({ cx: 100, cy: 100, r: 50 }, -120, 0)).toContain(" 0 0 1 ");
   });
 
   it("draws one arc per NAQI band", () => {

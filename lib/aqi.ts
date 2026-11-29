@@ -9,18 +9,65 @@ export type Pollutants = Partial<Record<PollutantKey, number>>;
 type Row = readonly [number, number, number, number];
 
 const BREAKPOINTS: Record<PollutantKey, readonly Row[]> = {
-  pm2_5: [[0, 30, 0, 50], [30, 60, 51, 100], [60, 90, 101, 200], [90, 120, 201, 300], [120, 250, 301, 400], [250, 500, 401, 500]],
-  pm10: [[0, 50, 0, 50], [50, 100, 51, 100], [100, 250, 101, 200], [250, 350, 201, 300], [350, 430, 301, 400], [430, 600, 401, 500]],
-  no2: [[0, 40, 0, 50], [40, 80, 51, 100], [80, 180, 101, 200], [180, 280, 201, 300], [280, 400, 301, 400], [400, 600, 401, 500]],
-  o3: [[0, 50, 0, 50], [50, 100, 51, 100], [100, 168, 101, 200], [168, 208, 201, 300], [208, 748, 301, 400], [748, 1000, 401, 500]],
-  so2: [[0, 40, 0, 50], [40, 80, 51, 100], [80, 380, 101, 200], [380, 800, 201, 300], [800, 1600, 301, 400], [1600, 2400, 401, 500]],
-  co: [[0, 1, 0, 50], [1, 2, 51, 100], [2, 10, 101, 200], [10, 17, 201, 300], [17, 34, 301, 400], [34, 50, 401, 500]],
+  pm2_5: [
+    [0, 30, 0, 50],
+    [30, 60, 51, 100],
+    [60, 90, 101, 200],
+    [90, 120, 201, 300],
+    [120, 250, 301, 400],
+    [250, 500, 401, 500],
+  ],
+  pm10: [
+    [0, 50, 0, 50],
+    [50, 100, 51, 100],
+    [100, 250, 101, 200],
+    [250, 350, 201, 300],
+    [350, 430, 301, 400],
+    [430, 600, 401, 500],
+  ],
+  no2: [
+    [0, 40, 0, 50],
+    [40, 80, 51, 100],
+    [80, 180, 101, 200],
+    [180, 280, 201, 300],
+    [280, 400, 301, 400],
+    [400, 600, 401, 500],
+  ],
+  o3: [
+    [0, 50, 0, 50],
+    [50, 100, 51, 100],
+    [100, 168, 101, 200],
+    [168, 208, 201, 300],
+    [208, 748, 301, 400],
+    [748, 1000, 401, 500],
+  ],
+  so2: [
+    [0, 40, 0, 50],
+    [40, 80, 51, 100],
+    [80, 380, 101, 200],
+    [380, 800, 201, 300],
+    [800, 1600, 301, 400],
+    [1600, 2400, 401, 500],
+  ],
+  co: [
+    [0, 1, 0, 50],
+    [1, 2, 51, 100],
+    [2, 10, 101, 200],
+    [10, 17, 201, 300],
+    [17, 34, 301, 400],
+    [34, 50, 401, 500],
+  ],
 };
 
 export const POLLUTANT_KEYS = Object.keys(BREAKPOINTS) as PollutantKey[];
 
 export const POLLUTANT_LABELS: Record<PollutantKey, string> = {
-  pm2_5: "PM2.5", pm10: "PM10", no2: "NO₂", o3: "Ozone", so2: "SO₂", co: "CO",
+  pm2_5: "PM2.5",
+  pm10: "PM10",
+  no2: "NO₂",
+  o3: "Ozone",
+  so2: "SO₂",
+  co: "CO",
 };
 
 export interface Category {
@@ -35,8 +82,18 @@ export const CATEGORIES: readonly Category[] = [
   { level: 1, max: 100, label: "Satisfactory", advice: "Fine for most people. Sensitive people may feel minor discomfort." },
   { level: 2, max: 200, label: "Moderate", advice: "People with asthma, heart or lung disease should limit long outdoor exertion." },
   { level: 3, max: 300, label: "Poor", advice: "Long exposure causes discomfort for most people. Cut outdoor exertion and mask up." },
-  { level: 4, max: 400, label: "Very Poor", advice: "Prolonged exposure can cause respiratory illness. Stay indoors where you can and wear an N95 outside." },
-  { level: 5, max: 500, label: "Severe", advice: "Affects even healthy people. Avoid going out, keep windows shut and clean the air indoors." },
+  {
+    level: 4,
+    max: 400,
+    label: "Very Poor",
+    advice: "Prolonged exposure can cause respiratory illness. Stay indoors where you can and wear an N95 outside.",
+  },
+  {
+    level: 5,
+    max: 500,
+    label: "Severe",
+    advice: "Affects even healthy people. Avoid going out, keep windows shut and clean the air indoors.",
+  },
 ];
 
 /** Sub-index (0-500) for one pollutant, or null when the value is unusable. */

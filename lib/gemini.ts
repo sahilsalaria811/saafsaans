@@ -23,7 +23,8 @@ export const MODEL_CHAIN: readonly string[] = [
 // Gemini rejects deadlines under 10 s, so a configured MODEL_TIMEOUT_MS is clamped to that minimum.
 const MODEL_TIMEOUT_MS = Math.max(10_000, Number(process.env.MODEL_TIMEOUT_MS) || 12_000);
 
-const cloudCredentialsEnabled = () => process.env.GOOGLE_GENAI_USE_ENTERPRISE === "true" || process.env.GOOGLE_GENAI_USE_VERTEXAI === "true";
+const cloudCredentialsEnabled = () =>
+  process.env.GOOGLE_GENAI_USE_ENTERPRISE === "true" || process.env.GOOGLE_GENAI_USE_VERTEXAI === "true";
 
 /** True when a Gemini key or Google Cloud credentials are configured. Reports presence only, never the value. */
 export function aiConfigured(): boolean {

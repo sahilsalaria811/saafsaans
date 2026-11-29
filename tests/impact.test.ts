@@ -31,7 +31,10 @@ describe("estimateDay", () => {
   });
 
   it("expresses average exposure as cigarettes", () => {
-    const day = estimateDay(profile({ commuteMode: "wfh", outdoorExerciseMin: 0, cookingFuel: "induction" }), MODEL.cigarettePm / MODEL.infiltrationOpen);
+    const day = estimateDay(
+      profile({ commuteMode: "wfh", outdoorExerciseMin: 0, cookingFuel: "induction" }),
+      MODEL.cigarettePm / MODEL.infiltrationOpen,
+    );
     expect(day.cigarettes).toBeCloseTo(1, 0);
   });
 });

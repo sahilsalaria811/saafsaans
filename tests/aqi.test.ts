@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { categoryFor, compassPoint, computeAqi, findWindows, formatClock, formatHour, formatWindow, subIndex, type ForecastHour } from "@/lib/aqi";
+import {
+  categoryFor,
+  compassPoint,
+  computeAqi,
+  findWindows,
+  formatClock,
+  formatHour,
+  formatWindow,
+  subIndex,
+  type ForecastHour,
+} from "@/lib/aqi";
 
 describe("subIndex", () => {
   it("maps NAQI breakpoints exactly", () => {
@@ -41,8 +51,14 @@ describe("computeAqi", () => {
 
 describe("categoryFor", () => {
   it.each([
-    [0, "Good"], [50, "Good"], [51, "Satisfactory"], [200, "Moderate"],
-    [201, "Poor"], [400, "Very Poor"], [401, "Severe"], [900, "Severe"],
+    [0, "Good"],
+    [50, "Good"],
+    [51, "Satisfactory"],
+    [200, "Moderate"],
+    [201, "Poor"],
+    [400, "Very Poor"],
+    [401, "Severe"],
+    [900, "Severe"],
   ])("AQI %i is %s", (aqi, label) => {
     expect(categoryFor(aqi).label).toBe(label);
   });
@@ -79,12 +95,18 @@ describe("formatting", () => {
 });
 
 describe("compassPoint", () => {
-  it.each([[0, "north"], [44, "north-east"], [90, "east"], [180, "south"], [315, "north-west"], [359, "north"], [-90, "west"], [720, "north"]])(
-    "%i degrees is %s",
-    (degrees, name) => {
-      expect(compassPoint(degrees)).toBe(name);
-    },
-  );
+  it.each([
+    [0, "north"],
+    [44, "north-east"],
+    [90, "east"],
+    [180, "south"],
+    [315, "north-west"],
+    [359, "north"],
+    [-90, "west"],
+    [720, "north"],
+  ])("%i degrees is %s", (degrees, name) => {
+    expect(compassPoint(degrees)).toBe(name);
+  });
 });
 
 describe("formatClock", () => {

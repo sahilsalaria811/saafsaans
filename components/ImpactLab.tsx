@@ -36,7 +36,19 @@ function EffectTags({ swap }: { swap: SwapEffect }) {
 }
 
 /** A before and after pair on the result panel. */
-function BeforeAfter({ label, before, after, digits, unit }: { label: string; before: number; after: number; digits: number; unit: string }) {
+function BeforeAfter({
+  label,
+  before,
+  after,
+  digits,
+  unit,
+}: {
+  label: string;
+  before: number;
+  after: number;
+  digits: number;
+  unit: string;
+}) {
   return (
     <div>
       <dt className="text-sm text-white/70">{label}</dt>
@@ -96,7 +108,15 @@ export function ImpactLab({ profile, pm25, city }: { profile: Profile; pm25: num
   const { before, after } = result;
   const ratio = before.doseUg > 0 ? Math.max(0.02, Math.min(1, after.doseUg / before.doseUg)) : 1;
   // The ceiling: what every relevant change together would do. Shown before anything is ticked.
-  const potential = useMemo(() => compare(profile, swaps.map((s) => s.id), pm25), [profile, swaps, pm25]);
+  const potential = useMemo(
+    () =>
+      compare(
+        profile,
+        swaps.map((s) => s.id),
+        pm25,
+      ),
+    [profile, swaps, pm25],
+  );
   const potentialRatio = before.doseUg > 0 ? Math.max(0.02, Math.min(1, potential.after.doseUg / before.doseUg)) : 1;
   const allPicked = swaps.length > 0 && active.length === swaps.length;
   const none = active.length === 0;
@@ -155,7 +175,10 @@ export function ImpactLab({ profile, pm25, city }: { profile: Profile; pm25: num
           </p>
           <p className="mt-2 flex items-baseline gap-1">
             {none && <span className="mr-1 text-2xl font-semibold text-white/70">up to</span>}
-            <Num value={none ? potential.doseCutPct : result.doseCutPct} className="text-7xl font-semibold leading-none tracking-[-0.04em]" />
+            <Num
+              value={none ? potential.doseCutPct : result.doseCutPct}
+              className="text-7xl font-semibold leading-none tracking-[-0.04em]"
+            />
             <span className="text-4xl font-semibold">%</span>
           </p>
           <p className="mt-1 text-lg text-mint">less PM2.5 today</p>
@@ -204,11 +227,18 @@ export function ImpactLab({ profile, pm25, city }: { profile: Profile; pm25: num
               className="mt-4 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-forest transition duration-200 hover:bg-mint active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-white/60"
             >
               {pledging ? (
-                <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" />
+                <span
+                  className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
               ) : (
                 <HandHeart className="size-5" aria-hidden="true" />
               )}
-              {pledged ? "Pledged, thank you" : none ? "Tick a change to pledge" : `Pledge ${active.length} ${active.length === 1 ? "change" : "changes"}`}
+              {pledged
+                ? "Pledged, thank you"
+                : none
+                  ? "Tick a change to pledge"
+                  : `Pledge ${active.length} ${active.length === 1 ? "change" : "changes"}`}
             </button>
             <p role="status" aria-live="polite" className="mt-2 min-h-5 text-center text-sm text-mint">
               {message}

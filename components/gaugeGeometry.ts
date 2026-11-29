@@ -16,8 +16,15 @@ export function polar(cx: number, cy: number, r: number, deg: number): { x: numb
   return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) };
 }
 
-/** SVG path for a clockwise arc between two angles. */
-export function arcPath(cx: number, cy: number, r: number, from: number, to: number): string {
+/** A circle in SVG coordinates. */
+export interface Circle {
+  cx: number;
+  cy: number;
+  r: number;
+}
+
+/** SVG path for a clockwise arc of `circle` between two angles. */
+export function arcPath({ cx, cy, r }: Circle, from: number, to: number): string {
   const a = polar(cx, cy, r, from);
   const b = polar(cx, cy, r, to);
   const large = to - from > 180 ? 1 : 0;
@@ -30,6 +37,6 @@ export function bandArcs(cx: number, cy: number, r: number, gapDeg = 1.6): { lev
     const lo = i === 0 ? 0 : CATEGORIES[i - 1].max;
     const from = angleFor(lo) + (i === 0 ? 0 : gapDeg / 2);
     const to = angleFor(c.max) - (i === CATEGORIES.length - 1 ? 0 : gapDeg / 2);
-    return { level: c.level, d: arcPath(cx, cy, r, from, to) };
+    return { level: c.level, d: arcPath({ cx, cy, r }, from, to) };
   });
 }

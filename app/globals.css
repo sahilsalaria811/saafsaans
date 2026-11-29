@@ -135,9 +135,18 @@ input[role="combobox"]:focus-visible {
  * Hero photograph. The scrim keeps text at AA contrast in both themes: it lightens the pale sky in
  * light mode and darkens it in dark mode, strongest behind the headline column and the bottom edge.
  */
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-section[id], [data-anchor] { scroll-margin-top: 5.5rem; }
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+section[id],
+[data-anchor] {
+  scroll-margin-top: 5.5rem;
+}
 
 .hero-photo {
   /* Clean air renders the city crisp and green; each AQI band washes it out and warms it. Set from --level (0-5). */
@@ -155,55 +164,76 @@ section[id], [data-anchor] { scroll-margin-top: 5.5rem; }
   /* Light wash in the top-right corner, a soft one behind the headline only, and a thin fade into the page below. */
   background:
     linear-gradient(180deg, color-mix(in oklab, var(--bg) 50%, transparent) 0%, transparent 20%),
-    radial-gradient(65% 75% at 100% 0%, color-mix(in oklab, var(--bg) 85%, transparent) 0%, color-mix(in oklab, var(--bg) 50%, transparent) 45%, transparent 100%),
+    radial-gradient(
+      65% 75% at 100% 0%,
+      color-mix(in oklab, var(--bg) 85%, transparent) 0%,
+      color-mix(in oklab, var(--bg) 50%, transparent) 45%,
+      transparent 100%
+    ),
     linear-gradient(0deg, var(--bg) 0%, transparent 7%),
     radial-gradient(45% 45% at 12% 30%, color-mix(in oklab, var(--bg) 34%, transparent) 0%, transparent 100%);
 }
 @media (max-width: 1023px) {
   .hero-scrim {
-    background:
-      linear-gradient(180deg, color-mix(in oklab, var(--bg) 55%, transparent) 0%, color-mix(in oklab, var(--bg) 40%, transparent) 40%, color-mix(in oklab, var(--bg) 70%, transparent) 70%, var(--bg) 96%);
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--bg) 55%, transparent) 0%,
+      color-mix(in oklab, var(--bg) 40%, transparent) 40%,
+      color-mix(in oklab, var(--bg) 70%, transparent) 70%,
+      var(--bg) 96%
+    );
   }
 }
 @media (prefers-color-scheme: dark) {
-  .hero-photo { filter: brightness(0.5) saturate(calc(1.1 - var(--level, 2) * 0.1)) sepia(calc(var(--level, 2) * 0.05)); }
-  .hero-haze { mix-blend-mode: soft-light; }
+  .hero-photo {
+    filter: brightness(0.5) saturate(calc(1.1 - var(--level, 2) * 0.1)) sepia(calc(var(--level, 2) * 0.05));
+  }
+  .hero-haze {
+    mix-blend-mode: soft-light;
+  }
 }
 
 @layer components {
-/* Frosted panel for content that sits on the photograph. */
-.glass {
-  background: color-mix(in oklab, var(--surface) 78%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
-}
+  /* Frosted panel for content that sits on the photograph. */
+  .glass {
+    background: color-mix(in oklab, var(--surface) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
 
-/* Small uppercase label above section titles. */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
+  /* Small uppercase label above section titles. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
 
-/* Hand-set serif for the one accent word in a heading. */
-.accent-word {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
+  /* Hand-set serif for the one accent word in a heading. */
+  .accent-word {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
 }
 
 .skeleton {
-  background: linear-gradient(100deg, var(--surface-2) 40%, color-mix(in oklab, var(--surface-2) 55%, var(--surface)) 50%, var(--surface-2) 60%);
+  background: linear-gradient(
+    100deg,
+    var(--surface-2) 40%,
+    color-mix(in oklab, var(--surface-2) 55%, var(--surface)) 50%,
+    var(--surface-2) 60%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 0.5rem;
 }
 
 @keyframes shimmer {
-  to { background-position: -200% 0; }
+  to {
+    background-position: -200% 0;
+  }
 }
 
 .safe-bottom {
@@ -214,18 +244,30 @@ section[id], [data-anchor] { scroll-margin-top: 5.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
-  .hero-photo { transition: none; }
+  .skeleton {
+    animation: none;
+  }
+  .hero-photo {
+    transition: none;
+  }
 }
 
 /* Plan sheet: slides in from the right. The dialog itself carries no layout transition. */
 @keyframes sheet-in {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 @keyframes backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 dialog.sheet[open] {
   animation: sheet-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);

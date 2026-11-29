@@ -83,7 +83,10 @@ describe("accessibility (axe-core)", () => {
   });
 
   it("location search with suggestions open", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ results: [{ name: "Pune", region: "Maharashtra", lat: 18.5, lon: 73.8 }] })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ results: [{ name: "Pune", region: "Maharashtra", lat: 18.5, lon: 73.8 }] })),
+    );
     const v = await violations(<LocationSearch current={place} onSelect={() => {}} />, async () => {
       const box = screen.getByRole("combobox", { name: "City or area" });
       await userEvent.clear(box);
@@ -113,12 +116,23 @@ describe("accessibility (axe-core)", () => {
   });
 
   it("chat with a conversation", async () => {
-    const chat = { turns: [{ role: "user" as const, text: "Can I run?" }, { role: "model" as const, text: "Run indoors today." }], busy: false, error: "", send: () => {} };
+    const chat = {
+      turns: [
+        { role: "user" as const, text: "Can I run?" },
+        { role: "model" as const, text: "Run indoors today." },
+      ],
+      busy: false,
+      error: "",
+      send: () => {},
+    };
     expect(await violations(<Chat chat={chat} placeName="New Delhi" />)).toEqual([]);
   });
 
   it("impact lab", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ city: "New Delhi", households: 3, swaps: {} })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ city: "New Delhi", households: 3, swaps: {} })),
+    );
     expect(await violations(<ImpactLab profile={DEFAULT_PROFILE} pm25={163} city="New Delhi" />)).toEqual([]);
   });
 

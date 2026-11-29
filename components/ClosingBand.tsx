@@ -4,7 +4,7 @@ import { ChatCircleText, Plus, Sparkle } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useId, useState } from "react";
 import { FAQ } from "@/lib/site";
-import skyPhoto from "@/public/images/clear-sky.jpg";
+import skyPhoto from "@/public/images/clear-sky.webp";
 import { Reveal } from "./Section";
 
 /**

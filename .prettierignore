@@ -1,0 +1,6 @@
+.next
+.netlify
+node_modules
+coverage
+package-lock.json
+public/llms.txt

@@ -12,7 +12,13 @@ import { DEFAULT_PROFILE } from "@/lib/impact";
 
 const hours: ForecastHour[] = Array.from({ length: 24 }, (_, i) => {
   const aqi = [300, 280, 260, 240, 200, 150, 120, 110, 115, 160, 220, 260][i % 12];
-  return { time: `2026-11-29T${String((18 + i) % 24).padStart(2, "0")}:00`, hour: (18 + i) % 24, aqi, level: categoryFor(aqi).level, pm2_5: aqi / 2 };
+  return {
+    time: `2026-11-29T${String((18 + i) % 24).padStart(2, "0")}:00`,
+    hour: (18 + i) % 24,
+    aqi,
+    level: categoryFor(aqi).level,
+    pm2_5: aqi / 2,
+  };
 });
 
 const air = (over: Partial<AirReport> = {}): AirReport => ({
@@ -104,7 +110,9 @@ function ChatHarness() {
 
 describe("Chat", () => {
   it("sends the question with the place and shows the model's reply as text", async () => {
-    const fetchMock = vi.fn(async () => Response.json({ reply: "Run indoors today; the cleanest window is 2 pm to 4 pm.", source: "gemini" }));
+    const fetchMock = vi.fn(async () =>
+      Response.json({ reply: "Run indoors today; the cleanest window is 2 pm to 4 pm.", source: "gemini" }),
+    );
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<ChatHarness />);
@@ -121,7 +129,10 @@ describe("Chat", () => {
   });
 
   it("shows the server's error message in an alert", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Too many requests. Please wait a minute and try again." }, { status: 429 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ error: "Too many requests. Please wait a minute and try again." }, { status: 429 })),
+    );
     const user = userEvent.setup();
     render(<ChatHarness />);
     await user.click(screen.getByRole("button", { name: /skip my morning run/i }));

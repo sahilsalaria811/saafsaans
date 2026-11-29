@@ -30,6 +30,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run format:check
       # Tests with coverage; the thresholds in vitest.config.mts fail the build if coverage drops.
       - run: npm run coverage
       # No secrets needed: without GEMINI_API_KEY the app builds and falls back to its rule set.

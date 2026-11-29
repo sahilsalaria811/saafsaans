@@ -36,7 +36,9 @@ function PlanReady({ plan, nowHour, onView }: { plan: Plan; nowHour: number | nu
             <span className="tabular min-w-[4.75rem] shrink-0 whitespace-nowrap text-sm font-semibold text-accent">{step.time}</span>
             <span className="min-w-0 flex-1 text-[0.95rem] font-medium leading-snug">{step.activity}</span>
             {index === next && (
-              <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{dayOver ? "Tomorrow" : "Next"}</span>
+              <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-ink">
+                {dayOver ? "Tomorrow" : "Next"}
+              </span>
             )}
           </li>
         ))}
@@ -80,7 +82,10 @@ function TodayEstimate({
   const today = estimateDay(profile, pm25);
   const where = placeName === "Your location" ? "where you are" : `in ${placeName}`;
   return (
-    <aside aria-label="Today's estimate for your household" className="flex h-full flex-col rounded-card bg-gradient-to-br from-forest via-[#07463a] to-[#0a5c48] p-6 text-white shadow-card sm:p-7">
+    <aside
+      aria-label="Today's estimate for your household"
+      className="flex h-full flex-col rounded-card bg-gradient-to-br from-forest via-[#07463a] to-[#0a5c48] p-6 text-white shadow-card sm:p-7"
+    >
       <p className="text-sm text-white/70">If today goes as usual {where}, your household breathes</p>
       <p className="mt-3 flex items-baseline gap-2">
         <Num value={today.cigarettes} digits={1} className="text-6xl font-semibold leading-none tracking-tight" />
@@ -101,7 +106,9 @@ function TodayEstimate({
         </div>
       </dl>
       <p className="mt-5 text-sm leading-relaxed text-mint">
-        {hasPlan ? "Your plan shows how to bring this down, step by step." : "A plan for today can bring this down. It takes four quick steps."}
+        {hasPlan
+          ? "Your plan shows how to bring this down, step by step."
+          : "A plan for today can bring this down. It takes four quick steps."}
       </p>
       <div className="flex-1" aria-hidden="true" />
       <button
@@ -113,7 +120,10 @@ function TodayEstimate({
         className="mt-4 inline-flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-semibold text-forest transition duration-200 hover:bg-mint active:scale-[0.98] disabled:cursor-wait disabled:opacity-80"
       >
         {busy ? (
-          <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" />
+          <span
+            className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         ) : (
           <Sparkle className="size-5" weight="fill" aria-hidden="true" />
         )}
@@ -202,7 +212,9 @@ function PlanPreview({ best, worst, profile }: { best: TimeWindow | null; worst:
           </li>
         ))}
       </ol>
-      <p className="mt-auto pt-4 text-sm text-muted">Your full plan adds an hour-by-hour routine, cheap fixes indoors and swaps, each with the impact it has.</p>
+      <p className="mt-auto pt-4 text-sm text-muted">
+        Your full plan adds an hour-by-hour routine, cheap fixes indoors and swaps, each with the impact it has.
+      </p>
     </div>
   );
 }
@@ -244,7 +256,8 @@ export function PlanTab({
             A day built around <span className="accent-word">your air</span>
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            The air changes hour by hour. Tell us a little about your household and Gemini plans today around the live readings, so your family breathes less of the worst of it.
+            The air changes hour by hour. Tell us a little about your household and Gemini plans today around the live readings, so your
+            family breathes less of the worst of it.
           </p>
         </Reveal>
 
@@ -256,7 +269,15 @@ export function PlanTab({
             <PlanPreview best={bestWindow} worst={worstWindow} profile={profile} />
           )}
           {pm25 !== null ? (
-            <TodayEstimate placeName={placeName} profile={profile} pm25={pm25} hasPlan={plan !== null} busy={busy} onOpen={onOpen} onView={onView} />
+            <TodayEstimate
+              placeName={placeName}
+              profile={profile}
+              pm25={pm25}
+              hasPlan={plan !== null}
+              busy={busy}
+              onOpen={onOpen}
+              onView={onView}
+            />
           ) : (
             <Button onClick={onOpen} busy={busy} className="min-h-13 self-start px-7 text-base">
               <Sparkle className="size-5" weight="fill" aria-hidden="true" />
@@ -264,7 +285,6 @@ export function PlanTab({
             </Button>
           )}
         </Reveal>
-
       </div>
     </section>
   );

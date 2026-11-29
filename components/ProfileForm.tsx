@@ -66,21 +66,54 @@ export function CommuteStep(props: StepProps) {
       <legend className="text-lg font-semibold tracking-tight">Your daily commute</legend>
       <p className="-mt-2 text-sm text-muted">Time on the road is often the dirtiest part of the day.</p>
       <div className="grid gap-2">
-        <label htmlFor={`${id}-mode`} className="text-sm font-medium">How you travel</label>
-        <select id={`${id}-mode`} className={field} value={profile.commuteMode} onChange={(e) => set("commuteMode", e.target.value as CommuteMode)}>
+        <label htmlFor={`${id}-mode`} className="text-sm font-medium">
+          How you travel
+        </label>
+        <select
+          id={`${id}-mode`}
+          className={field}
+          value={profile.commuteMode}
+          onChange={(e) => set("commuteMode", e.target.value as CommuteMode)}
+        >
           {Object.entries(COMMUTE_MODES).map(([key, mode]) => (
-            <option key={key} value={key}>{mode.label}</option>
+            <option key={key} value={key}>
+              {mode.label}
+            </option>
           ))}
         </select>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <label htmlFor={`${id}-km`} className="text-sm font-medium">Round trip, km</label>
-          <input id={`${id}-km`} type="number" inputMode="numeric" min={0} max={200} disabled={home} className={`${field} disabled:opacity-50`} value={profile.commuteKm} onChange={(e) => set("commuteKm", clamp(e.target.value, 0, 200))} />
+          <label htmlFor={`${id}-km`} className="text-sm font-medium">
+            Round trip, km
+          </label>
+          <input
+            id={`${id}-km`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={200}
+            disabled={home}
+            className={`${field} disabled:opacity-50`}
+            value={profile.commuteKm}
+            onChange={(e) => set("commuteKm", clamp(e.target.value, 0, 200))}
+          />
         </div>
         <div className="grid gap-2">
-          <label htmlFor={`${id}-min`} className="text-sm font-medium">Round trip, minutes</label>
-          <input id={`${id}-min`} type="number" inputMode="numeric" min={0} max={300} disabled={home} className={`${field} disabled:opacity-50`} value={profile.commuteMinutes} onChange={(e) => set("commuteMinutes", clamp(e.target.value, 0, 300))} />
+          <label htmlFor={`${id}-min`} className="text-sm font-medium">
+            Round trip, minutes
+          </label>
+          <input
+            id={`${id}-min`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={300}
+            disabled={home}
+            className={`${field} disabled:opacity-50`}
+            value={profile.commuteMinutes}
+            onChange={(e) => set("commuteMinutes", clamp(e.target.value, 0, 300))}
+          />
         </div>
       </div>
     </fieldset>
@@ -98,16 +131,36 @@ export function HomeStep(props: StepProps) {
       <p className="-mt-2 text-sm text-muted">Tick what you already do, so the plan suggests something new.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <label htmlFor={`${id}-fuel`} className="text-sm font-medium">Cooking fuel</label>
-          <select id={`${id}-fuel`} className={field} value={profile.cookingFuel} onChange={(e) => set("cookingFuel", e.target.value as CookingFuel)}>
+          <label htmlFor={`${id}-fuel`} className="text-sm font-medium">
+            Cooking fuel
+          </label>
+          <select
+            id={`${id}-fuel`}
+            className={field}
+            value={profile.cookingFuel}
+            onChange={(e) => set("cookingFuel", e.target.value as CookingFuel)}
+          >
             {Object.entries(COOKING_FUELS).map(([key, fuel]) => (
-              <option key={key} value={key}>{fuel.label}</option>
+              <option key={key} value={key}>
+                {fuel.label}
+              </option>
             ))}
           </select>
         </div>
         <div className="grid gap-2">
-          <label htmlFor={`${id}-ex`} className="text-sm font-medium">Outdoor exercise or play, minutes</label>
-          <input id={`${id}-ex`} type="number" inputMode="numeric" min={0} max={240} className={field} value={profile.outdoorExerciseMin} onChange={(e) => set("outdoorExerciseMin", clamp(e.target.value, 0, 240))} />
+          <label htmlFor={`${id}-ex`} className="text-sm font-medium">
+            Outdoor exercise or play, minutes
+          </label>
+          <input
+            id={`${id}-ex`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={240}
+            className={field}
+            value={profile.outdoorExerciseMin}
+            onChange={(e) => set("outdoorExerciseMin", clamp(e.target.value, 0, 240))}
+          />
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -123,22 +176,44 @@ export function HomeStep(props: StepProps) {
 }
 
 /** Step 4: anything else, and the language to write in. */
-export function DetailsStep({ profile, onChange, language, onLanguage }: StepProps & { language: Language; onLanguage: (l: Language) => void }) {
+export function DetailsStep({
+  profile,
+  onChange,
+  language,
+  onLanguage,
+}: StepProps & { language: Language; onLanguage: (l: Language) => void }) {
   const set = useSetter({ profile, onChange });
   const id = useId();
   return (
     <fieldset className="grid gap-4">
       <legend className="text-lg font-semibold tracking-tight">Last details</legend>
       <div className="grid gap-2">
-        <label htmlFor={`${id}-notes`} className="text-sm font-medium">Anything else we should plan around?</label>
-        <input id={`${id}-notes`} type="text" maxLength={300} className={field} value={profile.notes} onChange={(e) => set("notes", e.target.value)} placeholder="For example: school run at 7:30, flat near a main road" aria-describedby={`${id}-notes-help`} />
-        <p id={`${id}-notes-help`} className="text-sm text-muted">Optional. Please leave out names and contact details.</p>
+        <label htmlFor={`${id}-notes`} className="text-sm font-medium">
+          Anything else we should plan around?
+        </label>
+        <input
+          id={`${id}-notes`}
+          type="text"
+          maxLength={300}
+          className={field}
+          value={profile.notes}
+          onChange={(e) => set("notes", e.target.value)}
+          placeholder="For example: school run at 7:30, flat near a main road"
+          aria-describedby={`${id}-notes-help`}
+        />
+        <p id={`${id}-notes-help`} className="text-sm text-muted">
+          Optional. Please leave out names and contact details.
+        </p>
       </div>
       <div className="grid gap-2 sm:max-w-xs">
-        <label htmlFor={`${id}-lang`} className="text-sm font-medium">Write my plan in</label>
+        <label htmlFor={`${id}-lang`} className="text-sm font-medium">
+          Write my plan in
+        </label>
         <select id={`${id}-lang`} className={field} value={language} onChange={(e) => onLanguage(e.target.value as Language)}>
           {Object.entries(LANGUAGES).map(([key, label]) => (
-            <option key={key} value={key}>{label}</option>
+            <option key={key} value={key}>
+              {label}
+            </option>
           ))}
         </select>
       </div>

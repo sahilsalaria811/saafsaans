@@ -56,13 +56,16 @@ function routineFor(ctx: AssistantContext, effect: (id: string, fallback: string
     },
     {
       time: formatWindow(air.worstWindow),
-      activity: profile.household.length > 0 ? "Keep children, elders and anyone with breathing trouble indoors" : "Stay indoors if you can",
+      activity:
+        profile.household.length > 0 ? "Keep children, elders and anyone with breathing trouble indoors" : "Stay indoors if you can",
       why: `Pollution peaks around this time (AQI near ${air.worstWindow?.aqi ?? air.aqi}).`,
       impact: effect("exercise_indoor", "Skipping the peak avoids the highest dose of the day."),
     },
     {
       time: "Bedtime",
-      activity: profile.purifier ? "Run the purifier in the bedroom with the door shut" : "Sleep in the room farthest from the road, door shut",
+      activity: profile.purifier
+        ? "Run the purifier in the bedroom with the door shut"
+        : "Sleep in the room farthest from the road, door shut",
       why: "You spend a third of the day asleep in one room.",
       impact: effect("purifier", "A closed, filtered bedroom gives your lungs eight hours of recovery."),
     },
@@ -82,19 +85,55 @@ export function rulesPlan(ctx: AssistantContext): Plan {
     riskSummary: `AQI is ${air.aqi} on the India NAQI scale, driven by ${POLLUTANT_LABELS[air.dominant]}. ${air.category.advice}`,
     routine: routineFor(ctx, effect),
     indoorHacks: [
-      { title: "Build a fan-filter", how: "Strap a HEPA or MERV-13 filter to the back of a box or pedestal fan and run it in the bedroom.", impact: effect("purifier", "Cuts indoor particles in one room for a fraction of a purifier's price.") },
-      { title: "Seal the leaks", how: "Use tape, door sweeps or a rolled towel on window and door gaps during peak hours.", impact: effect("windows", "Less outdoor smoke leaks inside.") },
-      { title: "Wet-mop, do not sweep", how: "Mop with a damp cloth daily and dust with a wet rag.", impact: "Sweeping re-suspends settled dust that you then breathe for hours." },
-      { title: "No incense, coils or candles", how: "Skip agarbatti, mosquito coils and candles on smog days.", impact: "One coil can release as much fine particulate as dozens of cigarettes in a closed room." },
+      {
+        title: "Build a fan-filter",
+        how: "Strap a HEPA or MERV-13 filter to the back of a box or pedestal fan and run it in the bedroom.",
+        impact: effect("purifier", "Cuts indoor particles in one room for a fraction of a purifier's price."),
+      },
+      {
+        title: "Seal the leaks",
+        how: "Use tape, door sweeps or a rolled towel on window and door gaps during peak hours.",
+        impact: effect("windows", "Less outdoor smoke leaks inside."),
+      },
+      {
+        title: "Wet-mop, do not sweep",
+        how: "Mop with a damp cloth daily and dust with a wet rag.",
+        impact: "Sweeping re-suspends settled dust that you then breathe for hours.",
+      },
+      {
+        title: "No incense, coils or candles",
+        how: "Skip agarbatti, mosquito coils and candles on smog days.",
+        impact: "One coil can release as much fine particulate as dozens of cigarettes in a closed room.",
+      },
     ],
     alternatives: [
-      { insteadOf: commuting ? COMMUTE_MODES[profile.commuteMode].label : "Short car trips", tryThis: "Metro, bus or a shared ride", impact: effect("commute_metro", "Fewer tailpipes on the road for everyone on your route.") },
-      { insteadOf: "Burning leaves or waste", tryThis: "Compost or hand it to municipal collection", impact: "Open burning is a major local source of winter PM2.5 and hits your own lane first." },
-      { insteadOf: "A wood or coal fire for warmth", tryThis: "Layered clothing or an electric heater", impact: "Removes the largest smoke source inside a home." },
+      {
+        insteadOf: commuting ? COMMUTE_MODES[profile.commuteMode].label : "Short car trips",
+        tryThis: "Metro, bus or a shared ride",
+        impact: effect("commute_metro", "Fewer tailpipes on the road for everyone on your route."),
+      },
+      {
+        insteadOf: "Burning leaves or waste",
+        tryThis: "Compost or hand it to municipal collection",
+        impact: "Open burning is a major local source of winter PM2.5 and hits your own lane first.",
+      },
+      {
+        insteadOf: "A wood or coal fire for warmth",
+        tryThis: "Layered clothing or an electric heater",
+        impact: "Removes the largest smoke source inside a home.",
+      },
     ],
     community: [
-      { title: "Start a carpool or walking-bus group", how: "Pool school and office runs with three neighbours.", impact: effect("commute_carpool", "Each shared car takes two or three vehicles off the peak-hour road.") },
-      { title: "Stop waste burning in the lane", how: "Agree a no-burning rule and give security guards a heater.", impact: "Removes smoke at breathing height for the whole street." },
+      {
+        title: "Start a carpool or walking-bus group",
+        how: "Pool school and office runs with three neighbours.",
+        impact: effect("commute_carpool", "Each shared car takes two or three vehicles off the peak-hour road."),
+      },
+      {
+        title: "Stop waste burning in the lane",
+        how: "Agree a no-burning rule and give security guards a heater.",
+        impact: "Removes smoke at breathing height for the whole street.",
+      },
     ],
     caution: "See a doctor for breathlessness, chest tightness or wheezing. These are estimates to guide choices, not medical advice.",
     source: "rules",

@@ -61,13 +61,22 @@ const PPB_FACTORS: Record<string, { key: PollutantKey; factor: number }> = {
 /** Up to 24 hourly AQI values starting at the observation hour. Hours without PM2.5 are skipped. */
 function hourlyForecast(data: OpenMeteoAir, observedAt: string): ForecastHour[] {
   const times = data.hourly?.time ?? [];
-  const startAt = Math.max(0, times.findIndex((t) => t.slice(0, 13) >= observedAt.slice(0, 13)));
+  const startAt = Math.max(
+    0,
+    times.findIndex((t) => t.slice(0, 13) >= observedAt.slice(0, 13)),
+  );
   const forecast: ForecastHour[] = [];
   for (let i = startAt; i < times.length && forecast.length < 24; i += 1) {
     const pm25 = finiteNumber(data.hourly?.pm2_5?.[i]);
     const result = computeAqi({ pm2_5: pm25, pm10: finiteNumber(data.hourly?.pm10?.[i]) });
     if (!result || pm25 === undefined) continue;
-    forecast.push({ time: times[i], hour: Number(times[i].slice(11, 13)), aqi: result.aqi, level: result.category.level, pm2_5: Math.round(pm25) });
+    forecast.push({
+      time: times[i],
+      hour: Number(times[i].slice(11, 13)),
+      aqi: result.aqi,
+      level: result.category.level,
+      pm2_5: Math.round(pm25),
+    });
   }
   return forecast;
 }
@@ -111,8 +120,12 @@ async function fromWeather(lat: number, lon: number): Promise<{ wind: Wind | nul
     const temperature = finiteNumber(cur.temperature_2m);
     const humidity = finiteNumber(cur.relative_humidity_2m);
     return {
-      wind: speed === undefined || direction === undefined ? null : { speedKmh: Math.round(speed), directionDeg: Math.round(direction) % 360 },
-      weather: temperature === undefined || humidity === undefined ? null : { temperatureC: Math.round(temperature), humidityPct: Math.round(humidity) },
+      wind:
+        speed === undefined || direction === undefined ? null : { speedKmh: Math.round(speed), directionDeg: Math.round(direction) % 360 },
+      weather:
+        temperature === undefined || humidity === undefined
+          ? null
+          : { temperatureC: Math.round(temperature), humidityPct: Math.round(humidity) },
     };
   } catch {
     return { wind: null, weather: null };
@@ -124,7 +137,11 @@ async function fromGoogle(lat: number, lon: number, apiKey: string): Promise<Pol
   const data = await getJson<GoogleConditions>("https://airquality.googleapis.com/v1/currentConditions:lookup", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey },
-    body: JSON.stringify({ location: { latitude: lat, longitude: lon }, extraComputations: ["POLLUTANT_CONCENTRATION"], languageCode: "en" }),
+    body: JSON.stringify({
+      location: { latitude: lat, longitude: lon },
+      extraComputations: ["POLLUTANT_CONCENTRATION"],
+      languageCode: "en",
+    }),
   });
   const pollutants: Pollutants = {};
   for (const p of data.pollutants ?? []) {

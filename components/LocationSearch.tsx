@@ -58,7 +58,11 @@ export function LocationSearch({
           setResults(data.results);
           setOpen(true);
           setActiveIndex(data.results.length ? 0 : -1);
-          setMessage(data.results.length ? `${data.results.length} places found. Use the arrow keys to choose.` : "No places found. Try a nearby city.");
+          setMessage(
+            data.results.length
+              ? `${data.results.length} places found. Use the arrow keys to choose.`
+              : "No places found. Try a nearby city.",
+          );
         })
         .catch((err: Error) => {
           if (err.name !== "AbortError") setMessage(err.message);
@@ -152,11 +156,17 @@ export function LocationSearch({
   return (
     <div>
       <div className="relative z-20 flex gap-2">
-        <div className={`relative min-w-0 flex-1 rounded-full border shadow-soft transition-colors duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30 ${onPhoto ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface"}`}>
+        <div
+          className={`relative min-w-0 flex-1 rounded-full border shadow-soft transition-colors duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30 ${onPhoto ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface"}`}
+        >
           <label htmlFor={inputId} className="sr-only">
             City or area
           </label>
-          <MapPin className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-accent" weight="fill" aria-hidden="true" />
+          <MapPin
+            className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-accent"
+            weight="fill"
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             id={inputId}
@@ -182,7 +192,10 @@ export function LocationSearch({
             className="min-h-13 w-full truncate rounded-full bg-transparent pl-11 pr-10 text-base font-medium text-ink outline-none placeholder:font-normal placeholder:text-muted"
           />
           {busy === "search" && (
-            <span className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin rounded-full border-2 border-muted border-r-transparent motion-reduce:animate-none" aria-hidden="true" />
+            <span
+              className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin rounded-full border-2 border-muted border-r-transparent motion-reduce:animate-none"
+              aria-hidden="true"
+            />
           )}
 
           {showList && (
@@ -222,7 +235,10 @@ export function LocationSearch({
           className={`inline-flex min-h-13 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-[0.95rem] font-medium text-ink shadow-soft transition duration-200 hover:border-accent active:scale-[0.98] disabled:cursor-wait sm:px-5 ${onPhoto ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface"}`}
         >
           {busy === "locate" ? (
-            <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" />
+            <span
+              className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+              aria-hidden="true"
+            />
           ) : (
             <Crosshair className="size-5 text-accent" weight="bold" aria-hidden="true" />
           )}
@@ -236,7 +252,10 @@ export function LocationSearch({
         {message}
       </p>
 
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" aria-label="Popular cities">
+      <ul
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        aria-label="Popular cities"
+      >
         {QUICK.map((p) => (
           <li key={p.name} className="shrink-0">
             <button

@@ -48,10 +48,8 @@ function indexOf(hours: readonly ForecastHour[], window: TimeWindow | null): num
  */
 export function buildBars(
   hours: readonly ForecastHour[],
-  best: TimeWindow | null,
-  worst: TimeWindow | null,
-  width: number,
-  height: number,
+  { best, worst }: { best: TimeWindow | null; worst: TimeWindow | null },
+  { width, height }: { width: number; height: number },
 ): BarChart {
   const left = 34;
   const right = width - 4;
@@ -89,7 +87,9 @@ export function buildBars(
 
   const gridlines = BOUNDARIES.filter((b) => b > 0 && b <= yMax && b % 100 === 0).map((value) => ({ value, y: y(value) }));
   const every = width < 520 ? 6 : 3;
-  const ticks = hours.flatMap((h, i) => (i % every === 0 ? [{ x: left + i * step + step / 2, label: i === 0 ? "Now" : formatHour(h.hour).replace(" ", "") }] : []));
+  const ticks = hours.flatMap((h, i) =>
+    i % every === 0 ? [{ x: left + i * step + step / 2, label: i === 0 ? "Now" : formatHour(h.hour).replace(" ", "") }] : [],
+  );
 
   return { width, height, left, right, top, bottom, step, yMax, bars, gridlines, ticks, best: region(bi), worst: region(wi) };
 }
@@ -103,7 +103,11 @@ export interface Spark {
 }
 
 /** A compact 24-hour AQI line for the hero. The y scale fits the data so the shape of the day is visible. */
-export function buildSpark(hours: ForecastHour[], best: TimeWindow | null, width: number, height: number, pad = 3): Spark {
+export function buildSpark(
+  hours: ForecastHour[],
+  best: TimeWindow | null,
+  { width, height, pad = 3 }: { width: number; height: number; pad?: number },
+): Spark {
   if (hours.length === 0) return { path: "", points: [], best: null };
   const values = hours.map((h) => h.aqi);
   const lo = Math.min(...values);
@@ -143,6 +147,7 @@ export function daySummary(now: number, best: TimeWindow | null, worst: TimeWind
   const margin = Math.max(15, now * 0.1);
   const drop = best ? now - best.aqi : 0;
   const rise = worst ? worst.aqi - now : 0;
-  if (drop < margin && rise < margin) return "Steady through the day";
-  return drop >= rise ? `Easing to ${best!.aqi} by ${formatHour(best!.startHour)}` : `Rising to ${worst!.aqi} by ${formatHour(worst!.startHour)}`;
+  if (best && drop >= margin && drop >= rise) return `Easing to ${best.aqi} by ${formatHour(best.startHour)}`;
+  if (worst && rise >= margin) return `Rising to ${worst.aqi} by ${formatHour(worst.startHour)}`;
+  return "Steady through the day";
 }

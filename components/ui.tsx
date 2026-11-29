@@ -53,7 +53,12 @@ export function Button({ variant = "primary", busy = false, className = "", chil
       aria-busy={busy || undefined}
       className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[0.95rem] font-medium transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_STYLES[variant]} ${className}`}
     >
-      {busy && <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" />}
+      {busy && (
+        <span
+          className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+          aria-hidden="true"
+        />
+      )}
       {children}
     </button>
   );
@@ -61,7 +66,13 @@ export function Button({ variant = "primary", busy = false, className = "", chil
 
 /** Small colour chip for an AQI band. Always paired with a text label. */
 export function LevelChip({ level, className = "" }: { level: number; className?: string }) {
-  return <span className={`inline-block size-2.5 shrink-0 rounded-full ${className}`} style={{ background: `var(--aqi-${level})` }} aria-hidden="true" />;
+  return (
+    <span
+      className={`inline-block size-2.5 shrink-0 rounded-full ${className}`}
+      style={{ background: `var(--aqi-${level})` }}
+      aria-hidden="true"
+    />
+  );
 }
 
 export const card = "rounded-card border border-line bg-surface shadow-card";

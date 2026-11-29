@@ -105,7 +105,10 @@ describe("Location search journey", () => {
   });
 
   it("tells the user when nothing matches", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ results: [] })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ results: [] })),
+    );
     const user = userEvent.setup();
     render(<LocationSearch current={{ name: "Pune", lat: 18.52, lon: 73.85 }} onSelect={() => {}} />);
     const box = screen.getByRole("combobox", { name: "City or area" });

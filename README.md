@@ -16,25 +16,27 @@ One page that reads top to bottom, with a menu that jumps to each part and an as
 
 - **Air now.** A full-bleed photograph of a green city whose haze follows the live AQI band, with white airflow lines that move with the real wind. On it sit a speedometer-style AQI gauge, the six pollutants, temperature, humidity and a 24-hour AQI line coloured by band, with the cleanest window shaded and an hour readout on hover. A floating wind compass stays in the corner as you scroll: it points the way the wind blows, sways with its strength and, when tapped, says what the wind means for smog. Search with suggestions as you type, or tap **Near me** to read the air for your exact area (the field fills in with your neighbourhood's name).
 - **Three actions.** Cards that jump to the forecast, open the plan builder or go to the impact lab.
+
 1. **Forecast.** A 24-hour chart with the cleanest and most polluted two-hour windows marked.
 2. **My plan.** The section shows what today costs your household as things stand (in cigarettes, PM2.5 and CO₂). **Build my plan** opens four short steps in a dialog. Gemini then writes today's routine, indoor fixes, cleaner swaps and neighbour actions, each with its impact. The plan opens in a side panel: a timeline coloured by the forecast for each hour, with the cleanest window highlighted, and one tap to share it on WhatsApp or copy it. The page keeps a short card with the next steps, so it never grows long.
 3. **Impact.** Tick the changes you could make and watch your inhaled PM2.5, cigarette-equivalent and commute CO₂ change. Pledge them with your city.
+
 - **Clear sky.** The "after" picture, with the calls to act and plain answers on data sources, the AQI maths, how the plan is written and privacy.
 
 **Ask SaafSaans** (in the menu and as a floating button) opens a chat grounded in the same live readings.
 
 ## What it does
 
-| Challenge requirement | How SaafSaans meets it |
-| --- | --- |
-| Tailored to location | Search any city with as-you-type suggestions (Indian places first), or use device location, which is named down to the neighbourhood. If location access was already granted, the page reads your area on arrival without a prompt. Live AQI on the India NAQI scale, six pollutants, live wind and weather, a 24-hour forecast chart, and the cleanest and dirtiest two-hour windows. The hero photograph's haze thickens with the AQI band and its airflow follows the real wind. |
-| Tailored to lifestyle | A short household form: who is at home (children, elders, asthma, heart, pregnancy), commute mode and distance, cooking fuel, exercise, purifier, mask. |
-| Low-emission daily routines | Gemini writes an hour-by-hour routine anchored to the day's real clean and dirty windows. |
-| Indoor air quality hacks | Low-cost fixes that work in Indian homes: fan-filter, sealing gaps, wet mopping, cooking exhaust. |
-| Sustainable alternatives | "Swap this for that" suggestions for commute, cooking, heating and waste. |
-| Clearly explains the direct impact | Every recommendation carries an **Impact** line. The Impact Lab lets you tick changes and watch inhaled PM2.5, cigarette-equivalent and commute CO₂ update live. |
-| Families and communities | Sensitive-member aware advice, neighbour actions, and an anonymous city pledge counter. |
-| Language access | Plans and chat answers in English, Hindi, Bengali, Marathi, Tamil, Telugu or Punjabi. |
+| Challenge requirement              | How SaafSaans meets it                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tailored to location               | Search any city with as-you-type suggestions (Indian places first), or use device location, which is named down to the neighbourhood. If location access was already granted, the page reads your area on arrival without a prompt. Live AQI on the India NAQI scale, six pollutants, live wind and weather, a 24-hour forecast chart, and the cleanest and dirtiest two-hour windows. The hero photograph's haze thickens with the AQI band and its airflow follows the real wind. |
+| Tailored to lifestyle              | A short household form: who is at home (children, elders, asthma, heart, pregnancy), commute mode and distance, cooking fuel, exercise, purifier, mask.                                                                                                                                                                                                                                                                                                                             |
+| Low-emission daily routines        | Gemini writes an hour-by-hour routine anchored to the day's real clean and dirty windows.                                                                                                                                                                                                                                                                                                                                                                                           |
+| Indoor air quality hacks           | Low-cost fixes that work in Indian homes: fan-filter, sealing gaps, wet mopping, cooking exhaust.                                                                                                                                                                                                                                                                                                                                                                                   |
+| Sustainable alternatives           | "Swap this for that" suggestions for commute, cooking, heating and waste.                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Clearly explains the direct impact | Every recommendation carries an **Impact** line. The Impact Lab lets you tick changes and watch inhaled PM2.5, cigarette-equivalent and commute CO₂ update live.                                                                                                                                                                                                                                                                                                                    |
+| Families and communities           | Sensitive-member aware advice, neighbour actions, and an anonymous city pledge counter.                                                                                                                                                                                                                                                                                                                                                                                             |
+| Language access                    | Plans and chat answers in English, Hindi, Bengali, Marathi, Tamil, Telugu or Punjabi.                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## Approach and logic
 
@@ -54,7 +56,7 @@ Built with Next.js 16 (App Router), React 19, TypeScript in strict mode, Tailwin
 
 1. **Measure.** The server fetches pollutant concentrations and converts them to India's NAQI (the worst pollutant sub-index wins). It scans the forecast for the cleanest and dirtiest two-hour windows in waking hours.
 2. **Quantify.** `lib/impact.ts` estimates the household's inhaled PM2.5 dose and commute CO₂, then computes the effect of each relevant change (metro instead of scooter, N95, purifier, sealed windows, indoor exercise, cleaner cooking fuel).
-3. **Generate.** Gemini receives the readings (including whether the air is still and trapping smog), the household profile and those *pre-computed* impact numbers, and returns a plan that conforms to a JSON schema. Because the numbers come from code, the model explains them instead of inventing them.
+3. **Generate.** Gemini receives the readings (including whether the air is still and trapping smog), the household profile and those _pre-computed_ impact numbers, and returns a plan that conforms to a JSON schema. Because the numbers come from code, the model explains them instead of inventing them.
 4. **Verify and degrade gracefully.** Model output is parsed, bounded and sanitised. Requests fail over across a chain of Gemini models with a per-model timeout when one is overloaded. If every model is unavailable or returns something malformed, a deterministic rules engine produces the same plan shape, so the app always answers.
 5. **Act together.** Households can pledge their chosen changes. Only anonymous per-city counters are stored.
 
@@ -73,12 +75,12 @@ All factors live in one file (`lib/impact.ts`) with unit tests.
 
 ## Google services
 
-| Service | Use |
-| --- | --- |
-| **Gemini API** (`@google/genai`) | Structured plan generation with `responseJsonSchema`, multilingual output, grounded follow-up chat. |
-| **Google Air Quality API** (Maps Platform) | Current pollutant concentrations when `GOOGLE_MAPS_API_KEY` is set. |
-| **Google Geocoding API** (Maps Platform) | Names the neighbourhood for **Near me** when the same key is set. OpenStreetMap Nominatim is the fallback. |
-| **Netlify** | Hosting: the page is prerendered and served from the CDN; API routes run as serverless functions with the key kept in environment variables. |
+| Service                                    | Use                                                                                                                                          |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Gemini API** (`@google/genai`)           | Structured plan generation with `responseJsonSchema`, multilingual output, grounded follow-up chat.                                          |
+| **Google Air Quality API** (Maps Platform) | Current pollutant concentrations when `GOOGLE_MAPS_API_KEY` is set.                                                                          |
+| **Google Geocoding API** (Maps Platform)   | Names the neighbourhood for **Near me** when the same key is set. OpenStreetMap Nominatim is the fallback.                                   |
+| **Netlify**                                | Hosting: the page is prerendered and served from the CDN; API routes run as serverless functions with the key kept in environment variables. |
 
 Open-Meteo (CAMS) provides the hourly forecast and is the automatic fallback for current readings.
 
@@ -130,4 +132,3 @@ Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=10000`
 ## Credits
 
 Photographs from [Unsplash](https://unsplash.com) under the Unsplash License, served from `public/images`.
-

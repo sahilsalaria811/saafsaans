@@ -5,7 +5,17 @@ import type { ReactNode } from "react";
 import { EASE } from "./ui";
 
 /** Fades content up once as it enters the viewport. Reduced motion shows it in place. */
-export function Reveal({ children, delay = 0, className, as = "div" }: { children: ReactNode; delay?: number; className?: string; as?: "div" | "li" }) {
+export function Reveal({
+  children,
+  delay = 0,
+  className,
+  as = "div",
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+  as?: "div" | "li";
+}) {
   const reduce = useReducedMotion();
   const Tag = as === "li" ? motion.li : motion.div;
   return (

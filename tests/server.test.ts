@@ -13,14 +13,27 @@ import { memoryStore } from "@/lib/pledges";
 const hours = Array.from({ length: 48 }, (_, i) => `2026-11-${i < 24 ? 29 : 30}T${String(i % 24).padStart(2, "0")}:00`);
 const openMeteo = {
   timezone: "Asia/Kolkata",
-  current: { time: "2026-11-29T18:30", pm2_5: 163, pm10: 165, carbon_monoxide: 1800, nitrogen_dioxide: 106, sulphur_dioxide: 95, ozone: 68 },
+  current: {
+    time: "2026-11-29T18:30",
+    pm2_5: 163,
+    pm10: 165,
+    carbon_monoxide: 1800,
+    nitrogen_dioxide: 106,
+    sulphur_dioxide: 95,
+    ozone: 68,
+  },
   hourly: { time: hours, pm2_5: hours.map((_, i) => (i % 24 === 14 || i % 24 === 15 ? 40 : 170)), pm10: hours.map(() => 150) },
 };
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 /** A POST the way the page sends it: same origin, JSON content type. */
 const post = (url: string, body: unknown, headers: Record<string, string> = {}) =>
-  new Request(url, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "Content-Type": "application/json", ...headers } });
+  new Request(url, {
+    method: "POST",
+    body: typeof body === "string" ? body : JSON.stringify(body),
+    headers: { "Content-Type": "application/json", ...headers },
+  });
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -34,7 +47,9 @@ beforeEach(() => {
       return json({ current: { wind_speed_10m: 7.6, wind_direction_10m: 312, temperature_2m: 13.4, relative_humidity_2m: 81 } });
     }
     if (href.includes("geocoding-api.open-meteo.com")) {
-      return json({ results: [{ name: "Delhi", admin1: "Delhi", country: "India", latitude: 28.65, longitude: 77.23 }, { name: "Broken" }] });
+      return json({
+        results: [{ name: "Delhi", admin1: "Delhi", country: "India", latitude: 28.65, longitude: 77.23 }, { name: "Broken" }],
+      });
     }
     if (href.includes("nominatim.openstreetmap.org/reverse")) {
       return json({ address: { suburb: "Lajpat Nagar", city: "New Delhi", state: "Delhi", country: "India" } });
@@ -80,9 +95,7 @@ describe("getAir", () => {
   });
 
   it("still reports air quality when the weather service fails", async () => {
-    fetchMock.mockImplementation(async (url: string | URL) =>
-      String(url).includes("air-quality-api") ? json(openMeteo) : json({}, 503),
-    );
+    fetchMock.mockImplementation(async (url: string | URL) => (String(url).includes("air-quality-api") ? json(openMeteo) : json({}, 503)));
     const air = await getAir(26.84, 80.94);
     expect(air.aqi).toBe(334);
     expect(air.wind).toBeNull();
@@ -113,11 +126,13 @@ describe("getAir", () => {
     fetchMock.mockImplementation(async (url: string | URL, init?: RequestInit) => {
       if (String(url).includes("airquality.googleapis.com")) {
         expect((init?.headers as Record<string, string>)["X-Goog-Api-Key"]).toBe("test-key");
-        return json({ pollutants: [
-          { code: "pm25", concentration: { value: 200, units: "MICROGRAMS_PER_CUBIC_METER" } },
-          { code: "no2", concentration: { value: 50, units: "PARTS_PER_BILLION" } },
-          { code: "xyz", concentration: { value: 1 } },
-        ] });
+        return json({
+          pollutants: [
+            { code: "pm25", concentration: { value: 200, units: "MICROGRAMS_PER_CUBIC_METER" } },
+            { code: "no2", concentration: { value: 50, units: "PARTS_PER_BILLION" } },
+            { code: "xyz", concentration: { value: 1 } },
+          ],
+        });
       }
       return json(openMeteo);
     });
@@ -165,7 +180,12 @@ describe("API routes", () => {
 
   it("GET /api/geocode lists Indian matches first", async () => {
     fetchMock.mockImplementation(async () =>
-      json({ results: [{ name: "Chandi", country: "China", latitude: 1, longitude: 1 }, { name: "Chandigarh", admin1: "Chandigarh", country: "India", latitude: 30.73, longitude: 76.78 }] }),
+      json({
+        results: [
+          { name: "Chandi", country: "China", latitude: 1, longitude: 1 },
+          { name: "Chandigarh", admin1: "Chandigarh", country: "India", latitude: 30.73, longitude: 76.78 },
+        ],
+      }),
     );
     const { results } = await (await geocodeRoute(new Request("http://x/api/geocode?q=Chandi"))).json();
     expect(results.map((r: { name: string }) => r.name)).toEqual(["Chandigarh", "Chandi"]);
@@ -215,7 +235,9 @@ describe("API routes", () => {
   });
 
   it("POST /api/chat answers from the live reading even with no AI key", async () => {
-    const res = await chatRoute(post("http://x/api/chat", { place: { name: "Delhi", lat: 28.61, lon: 77.2 }, message: "Can I go for a run?" }));
+    const res = await chatRoute(
+      post("http://x/api/chat", { place: { name: "Delhi", lat: 28.61, lon: 77.2 }, message: "Can I go for a run?" }),
+    );
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.source).toBe("rules");
@@ -271,7 +293,10 @@ describe("helpers", () => {
   it("prefers the edge's client IP header over X-Forwarded-For", async () => {
     const statuses = [];
     for (let i = 0; i < 9; i += 1) {
-      statuses.push((await planRoute(post("http://x/api/plan", "{}", { "x-nf-client-connection-ip": "8.8.4.4", "x-forwarded-for": `10.1.0.${i}` }))).status);
+      statuses.push(
+        (await planRoute(post("http://x/api/plan", "{}", { "x-nf-client-connection-ip": "8.8.4.4", "x-forwarded-for": `10.1.0.${i}` })))
+          .status,
+      );
     }
     expect(statuses.at(-1)).toBe(429);
   });
@@ -283,7 +308,11 @@ describe("helpers", () => {
     expect((await chatRoute(post("http://x/api/chat", body, { "Sec-Fetch-Site": "cross-site" }))).status).toBe(403);
     expect((await chatRoute(post("http://x/api/chat", body, { Origin: "not a url" }))).status).toBe(403);
     // A plain HTML form can only send form or text bodies.
-    const form = new Request("http://x/api/chat", { method: "POST", body: "message=hi", headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+    const form = new Request("http://x/api/chat", {
+      method: "POST",
+      body: "message=hi",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    });
     expect((await chatRoute(form)).status).toBe(403);
     // The page itself, on the same origin, is allowed.
     expect((await chatRoute(post("http://x/api/chat", body, { Origin: "http://x", "Sec-Fetch-Site": "same-origin" }))).status).toBe(200);

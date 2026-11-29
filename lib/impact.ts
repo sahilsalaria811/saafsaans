@@ -111,9 +111,7 @@ export function estimateDay(profile: Profile, pm25: number): DayEstimate {
   const indoorRestH = Math.max(0, 24 - commuteH - exerciseH);
 
   const indoorPm =
-    ambient *
-    (profile.windowsClosed ? MODEL.infiltrationClosed : MODEL.infiltrationOpen) *
-    (profile.purifier ? MODEL.purifierFactor : 1);
+    ambient * (profile.windowsClosed ? MODEL.infiltrationClosed : MODEL.infiltrationOpen) * (profile.purifier ? MODEL.purifierFactor : 1);
   const maskOnCommute = profile.mask && mode.open ? MODEL.maskFactor : 1;
 
   const breakdown = {

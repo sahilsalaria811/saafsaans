@@ -17,6 +17,7 @@ const H = 168;
 const CX = W / 2;
 const CY = 132;
 const R = 104;
+const DIAL = { cx: CX, cy: CY, r: R };
 
 /**
  * Speedometer for the India NAQI scale: six band arcs around the rim, a thick arc filled to the reading
@@ -34,9 +35,9 @@ function AqiGauge({ aqi, level, label }: { aqi: number; level: number; label: st
         {bandArcs(CX, CY, R + 15, 2).map((b) => (
           <path key={b.level} d={b.d} fill="none" strokeWidth={4} strokeLinecap="butt" style={{ stroke: `var(--aqi-${b.level})` }} />
         ))}
-        <path d={arcPath(CX, CY, R, -120, 120)} fill="none" strokeWidth={13} strokeLinecap="round" className="stroke-surface-3" />
+        <path d={arcPath(DIAL, -120, 120)} fill="none" strokeWidth={13} strokeLinecap="round" className="stroke-surface-3" />
         <motion.path
-          d={arcPath(CX, CY, R, -120, Math.max(-119.5, end))}
+          d={arcPath(DIAL, -120, Math.max(-119.5, end))}
           fill="none"
           strokeWidth={13}
           strokeLinecap="round"
@@ -89,7 +90,10 @@ function Pollutants({ air }: { air: AirReport }) {
                 {sub !== null && (
                   <span
                     className="block h-full origin-left rounded-full"
-                    style={{ transform: `scaleX(${Math.max(0.04, Math.min(1, sub / SCALE_MAX))})`, background: `var(--aqi-${categoryFor(sub).level})` }}
+                    style={{
+                      transform: `scaleX(${Math.max(0.04, Math.min(1, sub / SCALE_MAX))})`,
+                      background: `var(--aqi-${categoryFor(sub).level})`,
+                    }}
                   />
                 )}
               </span>
@@ -102,7 +106,17 @@ function Pollutants({ air }: { air: AirReport }) {
   );
 }
 
-export function AqiHero({ placeName, air, error, onRetry }: { placeName: string; air: AirReport | null; error: string; onRetry: () => void }) {
+export function AqiHero({
+  placeName,
+  air,
+  error,
+  onRetry,
+}: {
+  placeName: string;
+  air: AirReport | null;
+  error: string;
+  onRetry: () => void;
+}) {
   if (error) {
     return (
       <div className={`${panel} flex min-h-[30rem] flex-col items-start justify-center gap-4 p-8`} role="alert">
@@ -146,7 +160,10 @@ export function AqiHero({ placeName, air, error, onRetry }: { placeName: string;
       <div className="mt-3" aria-live="polite">
         <AqiGauge aqi={air.aqi} level={level} label={label} />
         <div className="mt-1 flex flex-col items-center gap-1.5 text-center">
-          <p className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-base font-semibold" style={{ background: `color-mix(in oklab, var(--aqi-${level}) 16%, transparent)` }}>
+          <p
+            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-base font-semibold"
+            style={{ background: `color-mix(in oklab, var(--aqi-${level}) 16%, transparent)` }}
+          >
             {/* Clean air gets a leaf; every other band keeps its colour dot. */}
             {level <= 1 ? <Leaf className="size-4 text-accent" weight="fill" aria-hidden="true" /> : <LevelChip level={level} />}
             {label}
@@ -161,7 +178,9 @@ export function AqiHero({ placeName, air, error, onRetry }: { placeName: string;
 
       <Pollutants air={air} />
 
-      <p className="mt-3 text-[0.7rem] text-muted">Source: {air.source}. Times are local to {placeName}.</p>
+      <p className="mt-3 text-[0.7rem] text-muted">
+        Source: {air.source}. Times are local to {placeName}.
+      </p>
     </section>
   );
 }

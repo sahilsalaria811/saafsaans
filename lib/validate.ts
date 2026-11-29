@@ -53,9 +53,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 
 export function parseProfile(input: unknown): Profile {
   const src = isRecord(input) ? input : {};
-  const household = Array.isArray(src.household)
-    ? HOUSEHOLD_FLAGS.filter((flag) => (src.household as unknown[]).includes(flag))
-    : [];
+  const household = Array.isArray(src.household) ? HOUSEHOLD_FLAGS.filter((flag) => (src.household as unknown[]).includes(flag)) : [];
   return {
     household,
     commuteMode:

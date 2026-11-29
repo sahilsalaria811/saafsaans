@@ -103,7 +103,15 @@ describe("buildPlan", () => {
 describe("answer", () => {
   it("passes history and the question to the model", async () => {
     const generate = vi.fn<Generate>().mockResolvedValue("Wait until 2 pm.");
-    const result = await answer(ctx, "Run today?", [{ role: "user", text: "hi" }, { role: "model", text: "hello" }], generate);
+    const result = await answer(
+      ctx,
+      "Run today?",
+      [
+        { role: "user", text: "hi" },
+        { role: "model", text: "hello" },
+      ],
+      generate,
+    );
     expect(result).toEqual({ reply: "Wait until 2 pm.", source: "gemini" });
     const { contents, system } = generate.mock.calls[0][0];
     expect(contents.map((c) => c.role)).toEqual(["user", "model", "user"]);
@@ -118,7 +126,12 @@ describe("answer", () => {
   it("keeps the system instruction identical across places, so it is a cacheable prefix", async () => {
     const generate = vi.fn<Generate>().mockResolvedValue("ok");
     await answer(ctx, "Q?", [], generate);
-    await answer({ ...ctx, place: { name: "Pune", lat: 18.5, lon: 73.8 }, air: { ...air, aqi: 90, category: categoryFor(90) } }, "Q?", [], generate);
+    await answer(
+      { ...ctx, place: { name: "Pune", lat: 18.5, lon: 73.8 }, air: { ...air, aqi: 90, category: categoryFor(90) } },
+      "Q?",
+      [],
+      generate,
+    );
     const [first, second] = generate.mock.calls.map(([request]) => request.system);
     expect(first).toBe(second);
     expect(first).not.toMatch(/333|Delhi/);
@@ -149,7 +162,11 @@ describe("model fallback", () => {
   });
 
   it("rethrows when every model fails", async () => {
-    await expect(firstAvailable(["a", "b"], async () => { throw new Error("down"); })).rejects.toThrow("down");
+    await expect(
+      firstAvailable(["a", "b"], async () => {
+        throw new Error("down");
+      }),
+    ).rejects.toThrow("down");
     await expect(firstAvailable([], async () => "x")).rejects.toThrow("No model");
   });
 });

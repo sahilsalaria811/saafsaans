@@ -7,7 +7,6 @@ import { NAV } from "@/lib/site";
 import { Logo } from "./Logo";
 import { EASE } from "./ui";
 
-
 /** Tracks which section is in the middle of the viewport, for the active nav state. */
 function useActiveSection(): string {
   const [active, setActive] = useState("air");

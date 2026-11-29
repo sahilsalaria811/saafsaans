@@ -91,7 +91,7 @@ npm run dev
 Open http://localhost:3000. Without a Gemini key the app still works using the rules engine.
 
 ```bash
-npm run check     # typecheck, lint and the 112 unit and route tests (Vitest)
+npm run check     # typecheck, lint and the 119 unit, route and component tests (Vitest)
 npm run build
 ```
 
@@ -112,7 +112,7 @@ Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=10000`
 
 - **Security.** API keys stay on the server. Strict CSP (scripts, images, fonts and connections limited to this origin), `nosniff`, frame denial, HSTS and `Cross-Origin-Opener-Policy` headers. Images are served only from local files. Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header so no shared cache keeps them. Every input is validated and bounded on the server (enums, numeric ranges, text length, body size). Per-client rate limits on every route. User notes are passed to the model as data with an explicit instruction not to follow them. Model output is rendered as text only and normalised to the house style (no em or en dashes). Errors never leak internals.
 - **Efficiency.** Statically prerendered page with client islands, ten-minute server cache for air data keyed by rounded coordinates, HTTP cache headers. Photographs are served as AVIF or WebP at the right size with blur placeholders, and only the hero loads eagerly. The airflow canvas caps its particle count, runs outside React, pauses when the tab is hidden or the hero is off-screen, and draws one still frame under reduced motion. Upstream calls time out, retry once, and fall back to the last good reading for up to six hours if a provider is down.
-- **Testing.** NAQI maths, the AQI gauge geometry, the impact model, validation, Gemini prompt grounding, model failover and fallbacks, upstream failures, rate limiting, chart geometry and every route handler are covered with mocked network calls.
+- **Testing.** 119 Vitest tests. Unit and route tests cover NAQI maths, the AQI gauge and chart geometry, the impact model, validation, Gemini prompt grounding, model failover and fallbacks, upstream failures, rate limiting and every route handler, with mocked network calls. Component tests (React Testing Library in jsdom) render the AQI card, wind compass, forecast table and chat, and drive them by role and accessible name with the keyboard and mouse, including loading, error and retry states. GitHub Actions runs typecheck, lint, tests and a production build on every push.
 - **Accessibility.** Semantic landmarks, skip link, labelled controls, visible focus, 44 px targets, live regions for results, an ARIA combobox for place search, a native modal dialog with a labelled step indicator for the plan builder, a keyboard-operable chart with a table alternative, native disclosure FAQ, a focus-managed assistant dialog, colour never used alone, light and dark themes with AA contrast, and full `prefers-reduced-motion` support.
 - **SEO.** Title, description, canonical, Open Graph and Twitter cards with a share image, `robots.txt`, `sitemap.xml`, a web manifest, `en-IN` language, and JSON-LD for the web app and the FAQ.
 

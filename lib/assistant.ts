@@ -42,7 +42,8 @@ export const MODEL_CHAIN: readonly string[] = [
   .filter((id, i, all) => id && all.indexOf(id) === i);
 
 /** Per-model deadline, so an overloaded model fails over quickly instead of hanging the request. */
-const MODEL_TIMEOUT_MS = 12_000;
+/** Hosts with short function limits (Netlify free: 10 s) set MODEL_TIMEOUT_MS lower so the rule-based fallback still answers in time. */
+const MODEL_TIMEOUT_MS = Number(process.env.MODEL_TIMEOUT_MS) || 12_000;
 
 /** Try each model in order and return the first non-empty answer. Rethrows the last error if all fail. */
 export async function firstAvailable(models: readonly string[], call: (model: string) => Promise<string>): Promise<string> {

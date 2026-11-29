@@ -90,7 +90,7 @@ npm run dev
 Open http://localhost:3000. Without a Gemini key the app still works using the rules engine.
 
 ```bash
-npm test          # 111 unit and route tests (Vitest)
+npm test          # 112 unit and route tests (Vitest)
 npm run lint
 npm run typecheck
 npm run build
@@ -122,3 +122,8 @@ gcloud run deploy saafsaans --source . --region asia-south1 --allow-unauthentica
 ## Credits
 
 Photographs from [Unsplash](https://unsplash.com) under the Unsplash License, served from `public/images`.
+
+
+## Deploying on Netlify
+
+`netlify.toml` is included. Set `GEMINI_API_KEY`, `SITE_URL` and `MODEL_TIMEOUT_MS=8500` in the site's environment variables. The lower model timeout keeps answers inside Netlify's 10 second function limit; if Gemini is slower, the rule-based plan answers instead.

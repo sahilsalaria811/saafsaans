@@ -132,7 +132,11 @@ describe("getAir", () => {
 
 describe("API routes", () => {
   it("GET /api/health", async () => {
-    expect(await healthRoute().json()).toEqual({ status: "ok" });
+    const body = await healthRoute().json();
+    expect(body.status).toBe("ok");
+    // Reports whether the model is configured, never the key itself.
+    expect(["configured", "rules-only"]).toContain(body.ai);
+    expect(JSON.stringify(body)).not.toMatch(/AIza|AQ\./);
   });
 
   it("GET /api/air returns a cacheable report", async () => {

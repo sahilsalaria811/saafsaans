@@ -45,6 +45,17 @@ export const MODEL_CHAIN: readonly string[] = [
 /** Hosts with short function limits (Netlify free: 10 s) set MODEL_TIMEOUT_MS lower so the rule-based fallback still answers in time. */
 const MODEL_TIMEOUT_MS = Number(process.env.MODEL_TIMEOUT_MS) || 12_000;
 
+/** Server log line when Gemini fails and the rule set answers instead. Only the error message, never request data or keys. */
+function logModelError(route: "plan" | "chat", err: unknown): void {
+  const message = err instanceof Error ? err.message : String(err);
+  console.error(`[assistant] ${route}: Gemini unavailable, using rules. ${message.slice(0, 300)}`);
+}
+
+/** True when a Gemini key or Google Cloud credentials are configured. Reports presence only, never the value. */
+export function aiConfigured(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENAI_USE_ENTERPRISE === "true" || process.env.GOOGLE_GENAI_USE_VERTEXAI === "true");
+}
+
 /** Try each model in order and return the first non-empty answer. Rethrows the last error if all fail. */
 export async function firstAvailable(models: readonly string[], call: (model: string) => Promise<string>): Promise<string> {
   let lastError: unknown = new Error("No model configured.");
@@ -281,7 +292,8 @@ export async function buildPlan(ctx: AssistantContext, generate: Generate | null
     });
     const plan = sanitizePlan(JSON.parse(raw));
     return plan ? { ...plan, source: "gemini" } : rulesPlan(ctx);
-  } catch {
+  } catch (err) {
+    logModelError("plan", err);
     return rulesPlan(ctx);
   }
 }
@@ -309,7 +321,8 @@ export async function answer(
     });
     const clean = humanize(cleanText(reply, 1500));
     return clean ? { reply: clean, source: "gemini" } : fallback;
-  } catch {
+  } catch (err) {
+    logModelError("chat", err);
     return fallback;
   }
 }

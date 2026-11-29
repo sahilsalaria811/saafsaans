@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Netlify's generated build output.
+    ".netlify/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

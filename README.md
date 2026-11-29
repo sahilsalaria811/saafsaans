@@ -75,7 +75,7 @@ All factors live in one file (`lib/impact.ts`) with unit tests.
 | **Google Air Quality API** (Maps Platform) | Current pollutant concentrations when `GOOGLE_MAPS_API_KEY` is set. |
 | **Google Geocoding API** (Maps Platform) | Names the neighbourhood for **Near me** when the same key is set. OpenStreetMap Nominatim is the fallback. |
 | **Cloud Firestore** (Firebase Admin SDK) | Anonymous neighbourhood pledge counters with atomic increments. Rules deny all direct client access. |
-| **Cloud Run** | Container hosting via the included multi-stage `Dockerfile`. Can use the service account for Gemini, so no API key is stored. |
+| **Netlify** | Hosting: the page is prerendered and served from the CDN; API routes run as serverless functions with the key kept in environment variables. |
 
 Open-Meteo (CAMS) provides the hourly forecast and is the automatic fallback for current readings.
 
@@ -96,17 +96,21 @@ npm run typecheck
 npm run build
 ```
 
-### Deploy to Cloud Run
+### Deploy to Netlify
+
+`netlify.toml` is included and the Next.js runtime is detected automatically.
 
 ```bash
-gcloud run deploy saafsaans --source . --region asia-south1 --allow-unauthenticated \
-  --set-env-vars GEMINI_API_KEY=YOUR_KEY,PLEDGE_STORE=firestore,SITE_URL=https://YOUR-SERVICE-URL
+npx netlify-cli login
+npx netlify-cli deploy --prod
 ```
+
+Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=8500` in the site's environment variables. The lower model timeout keeps answers inside Netlify's 10 second function limit; if Gemini is slower, the rule-based answer is used instead. `GET /api/health` reports whether the AI model is configured.
 
 ## Quality notes
 
 - **Security.** API keys stay on the server. Strict CSP (scripts, images, fonts and connections limited to this origin), `nosniff`, frame denial, HSTS and `Cross-Origin-Opener-Policy` headers. Images are served only from local files. Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header so no shared cache keeps them. Every input is validated and bounded on the server (enums, numeric ranges, text length, body size). Per-client rate limits on every route. User notes are passed to the model as data with an explicit instruction not to follow them. Model output is rendered as text only and normalised to the house style (no em or en dashes). Errors never leak internals.
-- **Efficiency.** Statically prerendered page with client islands, ten-minute server cache for air data keyed by rounded coordinates, HTTP cache headers, standalone container output. Photographs are served as AVIF or WebP at the right size with blur placeholders, and only the hero loads eagerly. The airflow canvas caps its particle count, runs outside React, pauses when the tab is hidden or the hero is off-screen, and draws one still frame under reduced motion. Upstream calls time out, retry once, and fall back to the last good reading for up to six hours if a provider is down.
+- **Efficiency.** Statically prerendered page with client islands, ten-minute server cache for air data keyed by rounded coordinates, HTTP cache headers. Photographs are served as AVIF or WebP at the right size with blur placeholders, and only the hero loads eagerly. The airflow canvas caps its particle count, runs outside React, pauses when the tab is hidden or the hero is off-screen, and draws one still frame under reduced motion. Upstream calls time out, retry once, and fall back to the last good reading for up to six hours if a provider is down.
 - **Testing.** NAQI maths, the AQI gauge geometry, the impact model, validation, Gemini prompt grounding, model failover and fallbacks, upstream failures, rate limiting, chart geometry and every route handler are covered with mocked network calls.
 - **Accessibility.** Semantic landmarks, skip link, labelled controls, visible focus, 44 px targets, live regions for results, an ARIA combobox for place search, a native modal dialog with a labelled step indicator for the plan builder, a keyboard-operable chart with a table alternative, native disclosure FAQ, a focus-managed assistant dialog, colour never used alone, light and dark themes with AA contrast, and full `prefers-reduced-motion` support.
 - **SEO.** Title, description, canonical, Open Graph and Twitter cards with a share image, `robots.txt`, `sitemap.xml`, a web manifest, `en-IN` language, and JSON-LD for the web app and the FAQ.
@@ -123,7 +127,3 @@ gcloud run deploy saafsaans --source . --region asia-south1 --allow-unauthentica
 
 Photographs from [Unsplash](https://unsplash.com) under the Unsplash License, served from `public/images`.
 
-
-## Deploying on Netlify
-
-`netlify.toml` is included. Set `GEMINI_API_KEY`, `SITE_URL` and `MODEL_TIMEOUT_MS=8500` in the site's environment variables. The lower model timeout keeps answers inside Netlify's 10 second function limit; if Gemini is slower, the rule-based plan answers instead.

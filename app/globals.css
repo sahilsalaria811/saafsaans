@@ -206,8 +206,9 @@ section[id], [data-anchor] { scroll-margin-top: 5.5rem; }
   to { background-position: -200% 0; }
 }
 
+/* Floating controls sit 3.5rem up so the host's "Powered by" badge in the corner never covers them. */
 .safe-bottom {
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.5rem);
 }
 .safe-right {
   right: max(1rem, env(safe-area-inset-right));

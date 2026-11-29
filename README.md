@@ -105,7 +105,7 @@ npx netlify-cli login
 npx netlify-cli deploy --prod
 ```
 
-Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=8500` in the site's environment variables. The lower model timeout keeps answers inside Netlify's 10 second function limit; if Gemini is slower, the rule-based answer is used instead. `GET /api/health` reports whether the AI model is configured.
+Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=10000` in the site's environment variables. Gemini needs a deadline of at least 10 seconds; if it is slower, the rule-based answer is used instead. `GET /api/health` reports whether the AI model is configured.
 
 ## Quality notes
 

@@ -56,7 +56,9 @@ export async function handle(
   }
   try {
     const data = await run();
-    return NextResponse.json(data, { headers: { "Cache-Control": cache ?? "no-store" } });
+    // Responses depend on the query (place, coordinates), so CDNs must key their cache on it.
+    // Netlify ignores the query string unless told otherwise with Netlify-Vary.
+    return NextResponse.json(data, { headers: { "Cache-Control": cache ?? "no-store", "Netlify-Vary": "query" } });
   } catch (err) {
     const status = typeof (err as { status?: unknown })?.status === "number" ? (err as { status: number }).status : 500;
     const message = status === 500 ? "Something went wrong on our side. Please try again." : (err as Error).message;

@@ -58,7 +58,7 @@ describe("WindCompass", () => {
   it("names the wind for screen readers and explains it when opened", async () => {
     const user = userEvent.setup();
     render(<WindCompass air={air()} placeName="New Delhi" hidden={false} />);
-    const button = screen.getByRole("button", { name: /wind 4 km\/h from the north-west/i });
+    const button = screen.getByRole("button", { name: /^4 km\/h wind from the north-west/i });
     expect(button.getAttribute("aria-expanded")).toBe("false");
 
     await user.click(button);

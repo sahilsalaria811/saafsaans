@@ -3,7 +3,7 @@
 import { ArrowRight, Bed, CalendarCheck, Sparkle, Sun, Warning } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { categoryFor, formatWindow, type TimeWindow } from "@/lib/aqi";
-import type { Plan } from "@/lib/assistant";
+import type { Plan } from "@/lib/plan";
 import { estimateDay, type Profile } from "@/lib/impact";
 import { hourOf } from "./planText";
 import { Reveal } from "./Section";

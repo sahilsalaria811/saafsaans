@@ -2,7 +2,7 @@
 
 import { Crosshair, MapPin } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import type { PlaceResult } from "@/lib/air";
+import type { PlaceResult } from "@/lib/geocode";
 import type { Place } from "@/lib/validate";
 import { api } from "./ui";
 
@@ -219,7 +219,6 @@ export function LocationSearch({
           onClick={() => locate(false)}
           disabled={busy === "locate"}
           aria-busy={busy === "locate" || undefined}
-          aria-label="Use my current location"
           className={`inline-flex min-h-13 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-[0.95rem] font-medium text-ink shadow-soft transition duration-200 hover:border-accent active:scale-[0.98] disabled:cursor-wait sm:px-5 ${onPhoto ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface"}`}
         >
           {busy === "locate" ? (
@@ -227,7 +226,9 @@ export function LocationSearch({
           ) : (
             <Crosshair className="size-5 text-accent" weight="bold" aria-hidden="true" />
           )}
-          <span className="hidden sm:inline">Near me</span>
+          {/* Visible words lead the accessible name (WCAG 2.5.3); phones show only the icon. */}
+          <span className="sr-only sm:not-sr-only">Near me</span>
+          <span className="sr-only">: use my current location</span>
         </button>
       </div>
 

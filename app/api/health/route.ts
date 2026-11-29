@@ -1,4 +1,4 @@
-import { aiConfigured } from "@/lib/assistant";
+import { aiConfigured } from "@/lib/gemini";
 
 /** GET /api/health : liveness probe. Reports whether the AI model is configured, never any key. */
 export function GET() {

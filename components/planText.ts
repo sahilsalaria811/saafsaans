@@ -1,4 +1,4 @@
-import type { Plan } from "@/lib/assistant";
+import type { Plan } from "@/lib/plan";
 
 /**
  * Hour of day (0 to 23) named at the start of a routine time such as "08:00 AM", "2 pm to 4 pm" or "14:30".

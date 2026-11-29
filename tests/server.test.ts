@@ -5,7 +5,8 @@ import { GET as geocodeRoute } from "@/app/api/geocode/route";
 import { GET as healthRoute } from "@/app/api/health/route";
 import { POST as planRoute } from "@/app/api/plan/route";
 import { GET as pledgesGet, POST as pledgesPost } from "@/app/api/pledges/route";
-import { clearAirCache, getAir } from "@/lib/air";
+import { getAir } from "@/lib/air";
+import { clearCache } from "@/lib/upstream";
 import { rateLimited, readJson, resetRateLimits } from "@/lib/http";
 import { memoryStore } from "@/lib/pledges";
 
@@ -22,7 +23,7 @@ const post = (url: string, body: unknown) => new Request(url, { method: "POST", 
 let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
-  clearAirCache();
+  clearCache();
   resetRateLimits();
   fetchMock = vi.fn(async (url: string | URL) => {
     const href = String(url);

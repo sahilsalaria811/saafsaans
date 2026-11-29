@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AirReport } from "@/lib/air";
 import { categoryFor } from "@/lib/aqi";
-import { MODEL_CHAIN, answer, buildPlan, firstAvailable, humanize, rulesPlan, sanitizePlan, type AssistantContext, type Generate } from "@/lib/assistant";
+import { answer, buildPlan } from "@/lib/assistant";
+import { MODEL_CHAIN, firstAvailable, type Generate } from "@/lib/gemini";
+import { humanize, sanitizePlan, type AssistantContext } from "@/lib/plan";
+import { chatSystem } from "@/lib/prompts";
+import { rulesPlan } from "@/lib/rulesPlan";
 import { DEFAULT_PROFILE } from "@/lib/impact";
 
 const air: AirReport = {
@@ -103,7 +107,21 @@ describe("answer", () => {
     expect(result).toEqual({ reply: "Wait until 2 pm.", source: "gemini" });
     const { contents, system } = generate.mock.calls[0][0];
     expect(contents.map((c) => c.role)).toEqual(["user", "model", "user"]);
-    expect(system).toContain("DATA");
+    // Live data travels in the latest user turn, ahead of the question.
+    const [data, question] = contents[2].parts;
+    expect(data.text.startsWith("DATA: ")).toBe(true);
+    expect(data.text).toContain('"value":333');
+    expect(question.text).toBe("Run today?");
+    expect(system).toBe(chatSystem("en"));
+  });
+
+  it("keeps the system instruction identical across places, so it is a cacheable prefix", async () => {
+    const generate = vi.fn<Generate>().mockResolvedValue("ok");
+    await answer(ctx, "Q?", [], generate);
+    await answer({ ...ctx, place: { name: "Pune", lat: 18.5, lon: 73.8 }, air: { ...air, aqi: 90, category: categoryFor(90) } }, "Q?", [], generate);
+    const [first, second] = generate.mock.calls.map(([request]) => request.system);
+    expect(first).toBe(second);
+    expect(first).not.toMatch(/333|Delhi/);
   });
 
   it("answers from live data when the model is missing, fails or is empty", async () => {

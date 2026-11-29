@@ -3,7 +3,7 @@
 import { CheckCircle, Copy, Info, PencilSimple, Sparkle, WhatsappLogo, X } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ForecastHour, TimeWindow } from "@/lib/aqi";
-import type { Plan } from "@/lib/assistant";
+import type { Plan } from "@/lib/plan";
 import { greetingFor, planToText } from "./planText";
 import { PlanView } from "./PlanView";
 

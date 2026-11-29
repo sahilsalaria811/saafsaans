@@ -131,7 +131,7 @@ describe("Location search journey", () => {
     });
     const user = userEvent.setup();
     render(<LocationSearch current={{ name: "Pune", lat: 18.52, lon: 73.85 }} onSelect={() => {}} />);
-    await act(() => user.click(screen.getByRole("button", { name: "Use my current location" })));
+    await act(() => user.click(screen.getByRole("button", { name: "Near me: use my current location" })));
     expect(screen.getByRole("status").textContent).toContain("Location permission was not given");
   });
 });

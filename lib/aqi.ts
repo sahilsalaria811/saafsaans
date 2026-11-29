@@ -140,6 +140,9 @@ export function formatWindow(window: TimeWindow | null): string {
 
 const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"] as const;
 
+/** Below this wind speed (km/h) smog does not disperse. Shared by the compass and the prompts. */
+export const STILL_AIR_KMH = 6;
+
 /** Compass name for a bearing in degrees, for example 315 gives "north-west". */
 export function compassPoint(degrees: number): (typeof COMPASS)[number] {
   return COMPASS[Math.round((((degrees % 360) + 360) % 360) / 45) % 8];

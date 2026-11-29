@@ -4,7 +4,7 @@ import { ArrowRight, House, Lightning, UsersThree, Warning } from "@phosphor-ico
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import type { ForecastHour, TimeWindow } from "@/lib/aqi";
-import type { Plan } from "@/lib/assistant";
+import type { Plan } from "@/lib/plan";
 import { hourOf } from "./planText";
 import { EASE, LevelChip } from "./ui";
 

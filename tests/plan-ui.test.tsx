@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PlanSheet } from "@/components/PlanSheet";
 import { categoryFor, type ForecastHour, type TimeWindow } from "@/lib/aqi";
-import type { Plan } from "@/lib/assistant";
+import type { Plan } from "@/lib/plan";
 
 const plan: Plan = {
   headline: "Keep the morning indoors",

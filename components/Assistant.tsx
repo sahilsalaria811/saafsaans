@@ -5,7 +5,7 @@ import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { AirReport } from "@/lib/air";
 import { formatWindow } from "@/lib/aqi";
-import type { Plan } from "@/lib/assistant";
+import type { Plan } from "@/lib/plan";
 import { DEFAULT_PROFILE, type Profile } from "@/lib/impact";
 import { LANGUAGES, parseProfile, type Language, type Place } from "@/lib/validate";
 import { AssistantDock } from "./AssistantDock";

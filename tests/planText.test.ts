@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { greetingFor, hourOf, planToText } from "@/components/planText";
-import type { Plan } from "@/lib/assistant";
+import type { Plan } from "@/lib/plan";
 
 describe("hourOf", () => {
   it("reads 12-hour times in the forms the model writes", () => {

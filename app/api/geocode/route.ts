@@ -1,4 +1,4 @@
-import { geocode, reverseGeocode } from "@/lib/air";
+import { geocode, reverseGeocode } from "@/lib/geocode";
 import { handle } from "@/lib/http";
 import { parseCoords, parseQuery } from "@/lib/validate";
 

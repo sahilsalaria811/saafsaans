@@ -4,18 +4,14 @@ import { X } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AirReport } from "@/lib/air";
-import { compassPoint } from "@/lib/aqi";
+import { STILL_AIR_KMH, compassPoint } from "@/lib/aqi";
 import { useOverFooter } from "./AssistantDock";
-import { conditionsOf } from "./Conditions";
 import { EASE } from "./ui";
-
-/** Below this speed smog does not disperse. Matches the hint the assistant gives the model. */
-export const STILL_KMH = 6;
 
 /** Wind strength bands as they matter for smog, with the speed (km/h) each one starts at. */
 const STRENGTHS = [
   { from: 0, label: "Still" },
-  { from: STILL_KMH, label: "Light" },
+  { from: STILL_AIR_KMH, label: "Light" },
   { from: 15, label: "Breezy" },
   { from: 30, label: "Strong" },
 ] as const;
@@ -24,7 +20,7 @@ const SCALE_KMH = 40;
 
 /** What the wind means for smog, in one plain sentence. */
 export function windMeaning(speedKmh: number): string {
-  if (speedKmh < STILL_KMH) return "Still air. Smog settles and lingers near the ground.";
+  if (speedKmh < STILL_AIR_KMH) return "Still air. Smog settles and lingers near the ground.";
   if (speedKmh < 15) return "Light breeze. It thins the smog a little.";
   if (speedKmh < 30) return "Breezy. Smog moves on, so the air may clear.";
   return "Strong wind. It clears smog but can raise dust.";
@@ -59,7 +55,7 @@ export function WindCompass({ air, placeName, hidden }: { air: AirReport | null;
   const [settling, setSettling] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-  const { wind } = conditionsOf(air);
+  const wind = air?.wind ?? null;
   const bearingKey = wind ? Math.round(wind.directionDeg) : null;
 
   // A new place or a new reading swings the needle to its new heading (state adjusted during render, not in an effect).
@@ -176,7 +172,6 @@ export function WindCompass({ air, placeName, hidden }: { air: AirReport | null;
         onHoverStart={() => !reduce && !settling && setSettling(true)}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={`Wind ${speed} km/h from the ${from}. ${open ? "Hide" : "Show"} what it means.`}
         initial={reduce ? false : { opacity: 0, scale: 0.85 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, ease: EASE, delay: 0.3 }}
@@ -221,10 +216,12 @@ export function WindCompass({ air, placeName, hidden }: { air: AirReport | null;
             <circle cx="32" cy="58" r="2.1" strokeWidth="1.4" className={dark ? "fill-forest stroke-mint" : "fill-surface stroke-accent"} />
           </motion.g>
         </svg>
-        <span className="relative flex flex-col items-center leading-none" aria-hidden="true">
-          <span className="tabular text-lg font-semibold tracking-tight sm:text-2xl">{speed}</span>
+        {/* The visible speed is the start of the accessible name (WCAG 2.5.3); the rest is for screen readers. */}
+        <span className="relative flex flex-col items-center leading-none">
+          <span className="tabular text-lg font-semibold tracking-tight sm:text-2xl">{speed}</span>{" "}
           <span className={`mt-0.5 text-[0.6rem] font-medium ${dark ? "text-white/70" : "text-muted"}`}>km/h</span>
-        </span>
+        </span>{" "}
+        <span className="sr-only">wind from the {from}. {open ? "Hide" : "Show"} what it means.</span>
       </motion.button>
     </div>
   );

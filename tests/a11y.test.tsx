@@ -72,7 +72,7 @@ describe("accessibility (axe-core)", () => {
 
   it("wind compass with its details open", async () => {
     const v = await violations(<WindCompass air={air} placeName="New Delhi" hidden={false} />, () =>
-      userEvent.click(screen.getByRole("button", { name: /wind 4 km\/h/i })),
+      userEvent.click(screen.getByRole("button", { name: /^4 km\/h wind/i })),
     );
     expect(v).toEqual([]);
   });

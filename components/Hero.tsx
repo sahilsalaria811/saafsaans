@@ -9,7 +9,6 @@ import { formatHour, formatWindow } from "@/lib/aqi";
 import type { Place } from "@/lib/validate";
 import heroPhoto from "@/public/images/hero-city-green.jpg";
 import { AqiHero } from "./AqiHero";
-import { conditionsOf } from "./Conditions";
 import { buildSpark, daySummary } from "./forecastGeometry";
 import { LocationSearch } from "./LocationSearch";
 import { EASE } from "./ui";
@@ -136,7 +135,7 @@ function TrendCell({ air }: { air: AirReport }) {
 
 /** Temperature, humidity and the day's AQI line, on one solid panel so they read over the photo. Wind lives in the floating compass. */
 function HeroStats({ air }: { air: AirReport | null }) {
-  const { weather } = conditionsOf(air);
+  const weather = air?.weather ?? null;
   const panel = "glass grid overflow-hidden rounded-card border border-line shadow-card sm:grid-cols-[auto_minmax(0,1fr)]";
   const pair = "grid grid-cols-2 border-b border-line sm:grid-cols-[auto_auto] sm:border-b-0 sm:border-r sm:divide-x sm:divide-line max-sm:divide-x max-sm:divide-line";
   if (!air) {
@@ -197,7 +196,7 @@ export function Hero({
   const photoY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "10%"]);
 
   const level = air?.category.level ?? null;
-  const { wind } = conditionsOf(air);
+  const wind = air?.wind ?? null;
   const enter = (delay: number) => ({
     initial: reduce ? false : ({ opacity: 0, y: 18 } as const),
     animate: { opacity: 1, y: 0 },

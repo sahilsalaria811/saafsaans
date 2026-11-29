@@ -28,4 +28,15 @@ if (typeof window !== "undefined") {
   globalThis.IntersectionObserver ??= NoopObserver as unknown as typeof IntersectionObserver;
   globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver;
   Element.prototype.scrollTo ??= function scrollTo() {};
+
+  // jsdom has no modal dialog support; this mirrors the parts the UI relies on (open state and the close event).
+  const dialog = HTMLDialogElement.prototype;
+  dialog.showModal ??= function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  dialog.close ??= function close(this: HTMLDialogElement) {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
 }

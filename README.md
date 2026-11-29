@@ -50,6 +50,8 @@ Browser (Next.js, React 19)
    +- lib/impact.ts  one deterministic exposure model shared by server and browser
 ```
 
+Built with Next.js 16 (App Router), React 19, TypeScript in strict mode, Tailwind CSS 4 and Motion. All model and upstream calls run on the server.
+
 1. **Measure.** The server fetches pollutant concentrations and converts them to India's NAQI (the worst pollutant sub-index wins). It scans the forecast for the cleanest and dirtiest two-hour windows in waking hours.
 2. **Quantify.** `lib/impact.ts` estimates the household's inhaled PM2.5 dose and commute CO₂, then computes the effect of each relevant change (metro instead of scooter, N95, purifier, sealed windows, indoor exercise, cleaner cooking fuel).
 3. **Generate.** Gemini receives the readings (including whether the air is still and trapping smog), the household profile and those *pre-computed* impact numbers, and returns a plan that conforms to a JSON schema. Because the numbers come from code, the model explains them instead of inventing them.
@@ -91,7 +93,8 @@ npm run dev
 Open http://localhost:3000. Without a Gemini key the app still works using the rules engine.
 
 ```bash
-npm run check     # typecheck, lint and the 119 unit, route and component tests (Vitest)
+npm run check     # typecheck, lint and all 145 tests (Vitest)
+npm run coverage  # the same tests with a coverage report
 npm run build
 ```
 
@@ -110,18 +113,18 @@ Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=10000`
 
 ## Quality notes
 
-- **Security.** API keys stay on the server. Strict CSP (scripts, images, fonts and connections limited to this origin), `nosniff`, frame denial, HSTS and `Cross-Origin-Opener-Policy` headers. Images are served only from local files. Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header so no shared cache keeps them. Every input is validated and bounded on the server (enums, numeric ranges, text length, body size). Per-client rate limits on every route. User notes are passed to the model as data with an explicit instruction not to follow them. Model output is rendered as text only and normalised to the house style (no em or en dashes). Errors never leak internals.
-- **Efficiency.** Statically prerendered page with client islands, ten-minute server cache for air data keyed by rounded coordinates, HTTP cache headers. Photographs are served as AVIF or WebP at the right size with blur placeholders, and only the hero loads eagerly. The airflow canvas caps its particle count, runs outside React, pauses when the tab is hidden or the hero is off-screen, and draws one still frame under reduced motion. Upstream calls time out, retry once, and fall back to the last good reading for up to six hours if a provider is down.
-- **Testing.** 119 Vitest tests. Unit and route tests cover NAQI maths, the AQI gauge and chart geometry, the impact model, validation, Gemini prompt grounding, model failover and fallbacks, upstream failures, rate limiting and every route handler, with mocked network calls. Component tests (React Testing Library in jsdom) render the AQI card, wind compass, forecast table and chat, and drive them by role and accessible name with the keyboard and mouse, including loading, error and retry states. GitHub Actions runs typecheck, lint, tests and a production build on every push.
-- **Accessibility.** Semantic landmarks, skip link, labelled controls, visible focus, 44 px targets, live regions for results, an ARIA combobox for place search, a native modal dialog with a labelled step indicator for the plan builder, a keyboard-operable chart with a table alternative, native disclosure FAQ, a focus-managed assistant dialog, colour never used alone, light and dark themes with AA contrast, and full `prefers-reduced-motion` support.
-- **SEO.** Title, description, canonical, Open Graph and Twitter cards with a share image, `robots.txt`, `sitemap.xml`, a web manifest, `en-IN` language, and JSON-LD for the web app and the FAQ.
+- **Security.** API keys stay on the server and are read from environment variables at runtime, never bundled. A Content Security Policy limits scripts, styles, images, fonts and connections to this origin (inline scripts are allowed because Next.js needs them for hydration; no third-party script runs), plus `nosniff`, frame denial, HSTS, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` headers. Images are served only from local files. Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header so no shared cache keeps them. Every input is validated and bounded on the server (enums, numeric ranges, text length, body size). Per-client rate limits on every route. User notes are passed to the model as data with an explicit instruction not to follow them. Model output is rendered as text only and normalised to the house style (no em or en dashes). Errors never leak internals; when Gemini fails, only its error message is logged on the server, never request data or keys. `npm audit` reports no known vulnerabilities in production dependencies.
+- **Efficiency.** Statically prerendered page with client islands. Air data is cached on the server for ten minutes per rounded location and at the CDN for five minutes, keyed on the query so each place gets its own reading; place search is cached for an hour. Responses are compressed (Brotli or gzip). Photographs are served as AVIF or WebP at the right size with blur placeholders, and only the hero loads eagerly. The airflow canvas caps its particle count, runs outside React, pauses when the tab is hidden or the hero is off-screen, and draws one still frame under reduced motion. Upstream calls time out, retry once, and fall back to the last good reading for up to six hours if a provider is down. Gemini calls stay small: the fixed system prompt is sent first so Gemini's automatic prompt caching can reuse it, live data follows as one compact block, and chat answers are capped at 120 words.
+- **Testing.** 145 Vitest tests in 14 files, about 99% line coverage of `lib/` (all business logic). Unit and route tests cover NAQI maths, gauge and chart geometry, the impact model, validation, Gemini prompt grounding, model failover and fallbacks, upstream failures, caching headers, rate limiting, every API route and the SEO files, with all network calls mocked. Component and journey tests (React Testing Library in jsdom) drive the real UI by role and accessible name: the AQI card's loading, error and retry states, the wind compass, the forecast table, the chat and its error alert, all four steps of the plan wizard, the location search's suggestions, keyboard choice and empty results, and the plan side panel's WhatsApp share and copy. GitHub Actions runs typecheck, lint, tests and a production build on every push.
+- **Accessibility.** Semantic landmarks, skip link, labelled controls, visible focus, 44 px targets, live regions for results, an ARIA combobox for place search, native modal dialogs for the plan builder (with a labelled step indicator) and the plan panel, a keyboard-operable chart with a table alternative, an FAQ accordion built on buttons with `aria-expanded`, a focus-managed assistant dialog, colour never used alone, light and dark themes designed for AA contrast, and full `prefers-reduced-motion` support. Automated axe-core checks run on nine components in their key states (with a control test that proves the scan catches real violations); colour contrast is checked by hand because jsdom cannot compute it.
+- **SEO and AI search.** Title, description, canonical, Open Graph and Twitter cards with a share image and alt text, `robots.txt` (crawlers and named AI answer engines may read the site, not the API), `sitemap.xml`, `llms.txt` describing the app for AI agents, a web manifest with SVG and Apple icons, `en-IN` language, and JSON-LD for the web app and the FAQ.
 
 ## Assumptions
 
 - AQI uses current concentrations with NAQI breakpoints, so it is indicative rather than the official 24-hour average.
 - The impact model uses rounded factors from published ranges. It is for comparing choices, not for medical or regulatory use.
 - Pledge counts are held in memory per server instance (counts only, no personal data). `lib/pledges.ts` defines a `PledgeStore` interface so a database can be plugged in for durable counts.
-- Rate limits and caches are per instance.
+- Rate limits and server caches are held in memory per server instance. That suits this scale; a shared store (for example Redis) would be needed for strict limits across many instances.
 - This is guidance, not medical advice.
 
 ## Credits

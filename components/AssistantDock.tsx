@@ -77,7 +77,7 @@ export function AssistantDock({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.26, ease: EASE } }}
             exit={{ opacity: 0, y: 12, transition: { duration: 0.16, ease: "easeIn" } }}
-            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] min-h-[60dvh] flex-col rounded-t-card border border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-float sm:inset-x-auto sm:bottom-32 sm:right-4 sm:h-[min(38rem,calc(100dvh-8rem))] sm:max-h-none sm:min-h-0 sm:w-[25rem] sm:rounded-card sm:pb-0"
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] min-h-[60dvh] flex-col rounded-t-card border border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-float sm:inset-x-auto sm:bottom-20 sm:right-4 sm:h-[min(38rem,calc(100dvh-8rem))] sm:max-h-none sm:min-h-0 sm:w-[25rem] sm:rounded-card sm:pb-0"
           >
             <div className="flex items-start justify-between gap-3 border-b border-line py-3 pl-5 pr-2">
               <div className="pt-1.5">

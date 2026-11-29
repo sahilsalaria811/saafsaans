@@ -102,8 +102,8 @@ export function WindCompass({ air, placeName, hidden }: { air: AirReport | null;
   return (
     <div
       ref={rootRef}
-      // Sits just above the bottom-right Ask button (which is 3.5rem up, 2.75rem tall, with a 0.75rem gap).
-      style={{ bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + 7rem)" }}
+      // Sits just above the bottom-right Ask button (2.75rem tall, with a 0.75rem gap).
+      style={{ bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + 3.5rem)" }}
       className="safe-right group fixed z-40 flex justify-end max-sm:-mr-1.5"
     >
       <AnimatePresence>

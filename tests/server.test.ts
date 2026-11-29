@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as airRoute } from "@/app/api/air/route";
+import { POST as chatRoute } from "@/app/api/chat/route";
 import { GET as geocodeRoute } from "@/app/api/geocode/route";
 import { GET as healthRoute } from "@/app/api/health/route";
 import { POST as planRoute } from "@/app/api/plan/route";
@@ -208,6 +209,26 @@ describe("API routes", () => {
     expect(plan.source).toBe("rules");
     expect(plan.routine.length).toBeGreaterThan(3);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("POST /api/chat answers from the live reading even with no AI key", async () => {
+    const res = await chatRoute(post("http://x/api/chat", { place: { name: "Delhi", lat: 28.61, lon: 77.2 }, message: "Can I go for a run?" }));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.source).toBe("rules");
+    expect(body.reply).toMatch(/AQI in Delhi is \d+/);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("POST /api/chat rejects an empty question", async () => {
+    const res = await chatRoute(post("http://x/api/chat", { place: { name: "Delhi", lat: 28.61, lon: 77.2 }, message: "   " }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Type a question first.");
+  });
+
+  it("tells CDNs to cache each place separately", async () => {
+    const res = await airRoute(new Request("http://x/api/air?lat=28.61&lon=77.2&name=Delhi"));
+    expect(res.headers.get("Netlify-Vary")).toBe("query");
   });
 
   it("POST /api/plan rejects bad JSON and oversized bodies", async () => {

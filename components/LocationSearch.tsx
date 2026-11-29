@@ -1,18 +1,11 @@
 "use client";
 
-import { Crosshair, MapPin } from "@phosphor-icons/react";
+import { MapPin } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { PlaceResult } from "@/lib/geocode";
 import type { Place } from "@/lib/validate";
+import { NearMeButton, QuickCities, Spinner, SuggestionList } from "./search/SearchParts";
 import { api } from "./ui";
-
-const QUICK: Place[] = [
-  { name: "New Delhi", lat: 28.6139, lon: 77.209 },
-  { name: "Mumbai", lat: 19.076, lon: 72.8777 },
-  { name: "Kolkata", lat: 22.5726, lon: 88.3639 },
-  { name: "Lucknow", lat: 26.8467, lon: 80.9462 },
-  { name: "Bengaluru", lat: 12.9716, lon: 77.5946 },
-];
 
 const DEBOUNCE_MS = 260;
 
@@ -151,13 +144,13 @@ export function LocationSearch({
   }
 
   const showList = open && draft !== null && results.length > 0;
-  const onPhoto = tone === "onPhoto";
+  const surface = tone === "onPhoto" ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface";
 
   return (
     <div>
       <div className="relative z-20 flex gap-2">
         <div
-          className={`relative min-w-0 flex-1 rounded-full border shadow-soft transition-colors duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30 ${onPhoto ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface"}`}
+          className={`relative min-w-0 flex-1 rounded-full border shadow-soft transition-colors duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30 ${surface}`}
         >
           <label htmlFor={inputId} className="sr-only">
             City or area
@@ -191,84 +184,21 @@ export function LocationSearch({
             maxLength={80}
             className="min-h-13 w-full truncate rounded-full bg-transparent pl-11 pr-10 text-base font-medium text-ink outline-none placeholder:font-normal placeholder:text-muted"
           />
-          {busy === "search" && (
-            <span
-              className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin rounded-full border-2 border-muted border-r-transparent motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-          )}
+          {busy === "search" && <Spinner className="absolute right-4 top-1/2 -translate-y-1/2 border-muted" />}
 
           {showList && (
-            <ul
-              id={listId}
-              role="listbox"
-              aria-label="Matching places"
-              className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-30 max-h-80 overflow-auto rounded-card border border-line bg-surface p-1.5 shadow-float"
-            >
-              {results.map((r, i) => (
-                <li
-                  key={`${r.lat},${r.lon}`}
-                  id={`${listId}-${i}`}
-                  role="option"
-                  aria-selected={i === activeIndex}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onMouseEnter={() => setActiveIndex(i)}
-                  onClick={() => choose({ name: r.name, lat: r.lat, lon: r.lon })}
-                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-field px-3 py-2 aria-selected:bg-surface-2"
-                >
-                  <MapPin className="size-4.5 shrink-0 text-muted" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium leading-tight">{r.name}</span>
-                    {r.region && <span className="block truncate text-sm text-muted">{r.region}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <SuggestionList id={listId} results={results} activeIndex={activeIndex} onHover={setActiveIndex} onChoose={choose} />
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => locate(false)}
-          disabled={busy === "locate"}
-          aria-busy={busy === "locate" || undefined}
-          className={`inline-flex min-h-13 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-[0.95rem] font-medium text-ink shadow-soft transition duration-200 hover:border-accent active:scale-[0.98] disabled:cursor-wait sm:px-5 ${onPhoto ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface"}`}
-        >
-          {busy === "locate" ? (
-            <span
-              className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-          ) : (
-            <Crosshair className="size-5 text-accent" weight="bold" aria-hidden="true" />
-          )}
-          {/* Visible words lead the accessible name (WCAG 2.5.3); phones show only the icon. */}
-          <span className="sr-only sm:not-sr-only">Near me</span>
-          <span className="sr-only">: use my current location</span>
-        </button>
+        <NearMeButton busy={busy === "locate"} surface={surface} onClick={() => locate(false)} />
       </div>
 
       <p id={statusId} role="status" aria-live="polite" className="mt-2 min-h-5 px-1 text-sm text-muted">
         {message}
       </p>
 
-      <ul
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-        aria-label="Popular cities"
-      >
-        {QUICK.map((p) => (
-          <li key={p.name} className="shrink-0">
-            <button
-              type="button"
-              onClick={() => choose(p)}
-              aria-pressed={current.name === p.name}
-              className={`min-h-10 cursor-pointer rounded-full border px-4 text-sm font-medium text-muted transition-colors duration-200 hover:border-accent hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink ${onPhoto ? "border-line bg-surface/80 backdrop-blur-md" : "border-line-strong bg-surface"}`}
-            >
-              {p.name}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <QuickCities current={current} surface={surface} onPick={choose} />
     </div>
   );
 }

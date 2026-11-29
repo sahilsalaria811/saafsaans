@@ -63,8 +63,14 @@ type Needle = { animate: { rotate: number | number[] }; transition: Record<strin
 export function needleMotion(bearing: number, speedKmh: number, { reduce, settling }: { reduce: boolean; settling: boolean }): Needle {
   if (reduce) return { animate: { rotate: bearing }, transition: { duration: 0 } };
   if (settling) {
-    return { animate: { rotate: [bearing - 70, bearing + 34, bearing - 18, bearing + 8, bearing - 3, bearing] }, transition: { duration: 1.4, ease: "easeOut" } };
+    return {
+      animate: { rotate: [bearing - 70, bearing + 34, bearing - 18, bearing + 8, bearing - 3, bearing] },
+      transition: { duration: 1.4, ease: "easeOut" },
+    };
   }
   const sway = Math.min(7, Math.max(1.5, speedKmh / 3));
-  return { animate: { rotate: [bearing, bearing + sway, bearing - sway, bearing] }, transition: { duration: 5, ease: "easeInOut", repeat: Infinity } };
+  return {
+    animate: { rotate: [bearing, bearing + sway, bearing - sway, bearing] },
+    transition: { duration: 5, ease: "easeInOut", repeat: Infinity },
+  };
 }

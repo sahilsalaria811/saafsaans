@@ -5,8 +5,20 @@ const TICKS = Array.from({ length: 24 }, (_, i) => i * 15).filter((deg) => deg !
 
 /** Colour classes for the dial on the page and over the green footer. */
 const THEMES = {
-  light: { ring: "stroke-line", tick: "stroke-line-strong", north: "fill-muted", head: "fill-accent stroke-accent", tail: "fill-surface stroke-accent" },
-  dark: { ring: "stroke-white/25", tick: "stroke-white/45", north: "fill-white/80", head: "fill-mint stroke-mint", tail: "fill-forest stroke-mint" },
+  light: {
+    ring: "stroke-line",
+    tick: "stroke-line-strong",
+    north: "fill-muted",
+    head: "fill-accent stroke-accent",
+    tail: "fill-surface stroke-accent",
+  },
+  dark: {
+    ring: "stroke-white/25",
+    tick: "stroke-white/45",
+    north: "fill-white/80",
+    head: "fill-mint stroke-mint",
+    tail: "fill-forest stroke-mint",
+  },
 } as const;
 
 /**

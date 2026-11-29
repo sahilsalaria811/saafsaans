@@ -63,7 +63,9 @@ export function WindDetails({ id, wind, placeName, onClose }: { id: string; wind
       </p>
       <p className="mt-2 text-sm leading-relaxed text-ink/80">{windMeaning(wind.speedKmh)}</p>
       <StrengthScale speedKmh={wind.speedKmh} />
-      <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">The white lines over the photo at the top move with this wind.</p>
+      <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">
+        The white lines over the photo at the top move with this wind.
+      </p>
     </motion.div>
   );
 }

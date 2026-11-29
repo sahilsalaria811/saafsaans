@@ -33,7 +33,9 @@ export function ForecastTable({ air, id }: { air: AirReport; id: string }) {
               <tr key={h.time} className={`border-t border-line ${best ? "bg-accent-soft/60" : "odd:bg-surface even:bg-bg"}`}>
                 <td className="px-4 py-2.5 font-medium">
                   {i === 0 ? "Now" : formatHour(h.hour)}
-                  {best && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[0.65rem] font-semibold text-accent-ink">Best</span>}
+                  {best && (
+                    <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[0.65rem] font-semibold text-accent-ink">Best</span>
+                  )}
                 </td>
                 <td className="px-4 py-2.5 font-semibold">{h.aqi}</td>
                 <td className="px-4 py-2.5">

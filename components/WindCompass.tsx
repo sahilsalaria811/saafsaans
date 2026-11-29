@@ -50,7 +50,19 @@ function useSettling(bearingKey: number): [boolean, (value: boolean) => void] {
 type Theme = (typeof THEMES)[keyof typeof THEMES];
 
 /** The round button: the dial, the speed as visible text, and the rest of its name for screen readers. */
-function DialButton({ wind, open, panelId, theme, onToggle }: { wind: Wind; open: boolean; panelId: string; theme: Theme; onToggle: () => void }) {
+function DialButton({
+  wind,
+  open,
+  panelId,
+  theme,
+  onToggle,
+}: {
+  wind: Wind;
+  open: boolean;
+  panelId: string;
+  theme: Theme;
+  onToggle: () => void;
+}) {
   const reduce = useReducedMotion() ?? false;
   const [settling, setSettling] = useSettling(Math.round(wind.directionDeg));
   const bearing = blowingTowards(wind.directionDeg);

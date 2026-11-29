@@ -10,7 +10,9 @@ type Tone = "now" | "best" | "worst";
 function SummaryTile({ icon, label, time, aqi, tone }: { icon: ReactNode; label: string; time: string; aqi: number | null; tone: Tone }) {
   const best = tone === "best";
   return (
-    <li className={`flex items-center gap-3.5 rounded-card border p-4 ${best ? "border-accent/30 bg-accent-soft/60" : "border-line bg-surface"}`}>
+    <li
+      className={`flex items-center gap-3.5 rounded-card border p-4 ${best ? "border-accent/30 bg-accent-soft/60" : "border-line bg-surface"}`}
+    >
       <span
         className={`grid size-10 shrink-0 place-items-center rounded-full ${best ? "bg-accent text-accent-ink" : "bg-surface-2 text-ink"}`}
         aria-hidden="true"
@@ -48,7 +50,13 @@ export function ForecastSummary({ air }: { air: AirReport }) {
   const now = air.forecast[0];
   return (
     <ul className="grid gap-3 md:grid-cols-3">
-      <SummaryTile tone="now" icon={<Clock className="size-5" aria-hidden="true" />} label="Right now" time={formatHour(now.hour)} aqi={now.aqi} />
+      <SummaryTile
+        tone="now"
+        icon={<Clock className="size-5" aria-hidden="true" />}
+        label="Right now"
+        time={formatHour(now.hour)}
+        aqi={now.aqi}
+      />
       <SummaryTile
         tone="best"
         icon={<Sun className="size-5" weight="bold" aria-hidden="true" />}

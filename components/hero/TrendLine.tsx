@@ -21,7 +21,12 @@ export function trendTicks(hours: readonly ForecastHour[]): { i: number; label: 
 function TrendGraph({ spark, guideX }: { spark: Spark; guideX: number | null }) {
   const gradientId = useId();
   return (
-    <svg viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+    <svg
+      viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
+      preserveAspectRatio="none"
+      className="absolute inset-0 size-full overflow-visible"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={SPARK_W} y2="0">
           {spark.points.map((p, i) => (
@@ -31,7 +36,14 @@ function TrendGraph({ spark, guideX }: { spark: Spark; guideX: number | null }) 
       </defs>
       {spark.best && <rect x={spark.best.x} y="0" width={spark.best.w} height={SPARK_H} className="fill-accent/10" />}
       <path d={`${spark.path} L${SPARK_W} ${SPARK_H} L0 ${SPARK_H} Z`} fill={`url(#${gradientId})`} opacity="0.14" />
-      <path d={spark.path} fill="none" stroke={`url(#${gradientId})`} strokeWidth="2.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path
+        d={spark.path}
+        fill="none"
+        stroke={`url(#${gradientId})`}
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
       {guideX !== null && (
         <line
           x1={guideX}
@@ -128,7 +140,11 @@ export function TrendLine({ air }: { air: AirReport }) {
 
       <div className="relative mt-1 h-4 text-[0.65rem] text-muted" aria-hidden="true">
         {trendTicks(hours).map(({ i, label }) => (
-          <span key={i} className={`absolute whitespace-nowrap ${i === 0 ? "" : "-translate-x-1/2"}`} style={{ left: `${last > 0 ? (i / last) * 100 : 0}%` }}>
+          <span
+            key={i}
+            className={`absolute whitespace-nowrap ${i === 0 ? "" : "-translate-x-1/2"}`}
+            style={{ left: `${last > 0 ? (i / last) * 100 : 0}%` }}
+          >
             {label}
           </span>
         ))}

@@ -18,7 +18,9 @@ const openMeteo = {
 };
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-const post = (url: string, body: unknown) => new Request(url, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) });
+/** A POST the way the page sends it: same origin, JSON content type. */
+const post = (url: string, body: unknown, headers: Record<string, string> = {}) =>
+  new Request(url, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "Content-Type": "application/json", ...headers } });
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -238,7 +240,7 @@ describe("API routes", () => {
   });
 
   it("rate limits bursts per client", async () => {
-    const call = () => planRoute(new Request("http://x/api/plan", { method: "POST", body: "{}", headers: { "x-forwarded-for": "9.9.9.9" } }));
+    const call = () => planRoute(post("http://x/api/plan", "{}", { "x-forwarded-for": "9.9.9.9" }));
     const statuses = [];
     for (let i = 0; i < 10; i += 1) statuses.push((await call()).status);
     expect(statuses.slice(0, 8).every((s) => s === 400)).toBe(true);
@@ -257,6 +259,36 @@ describe("API routes", () => {
 });
 
 describe("helpers", () => {
+  it("counts one client by its proxy-added address, so a forged X-Forwarded-For prefix cannot dodge the limit", async () => {
+    const statuses = [];
+    for (let i = 0; i < 9; i += 1) {
+      // Each request claims a different first hop; the last hop (added by the proxy) is the same caller.
+      statuses.push((await planRoute(post("http://x/api/plan", "{}", { "x-forwarded-for": `10.0.0.${i}, 7.7.7.7` }))).status);
+    }
+    expect(statuses.at(-1)).toBe(429);
+  });
+
+  it("prefers the edge's client IP header over X-Forwarded-For", async () => {
+    const statuses = [];
+    for (let i = 0; i < 9; i += 1) {
+      statuses.push((await planRoute(post("http://x/api/plan", "{}", { "x-nf-client-connection-ip": "8.8.4.4", "x-forwarded-for": `10.1.0.${i}` }))).status);
+    }
+    expect(statuses.at(-1)).toBe(429);
+  });
+
+  it("rejects writes that another website triggers (CSRF)", async () => {
+    const body = { place: { name: "Delhi", lat: 28.61, lon: 77.2 }, message: "Hi?" };
+    const crossOrigin = await chatRoute(post("http://x/api/chat", body, { Origin: "https://evil.example" }));
+    expect(crossOrigin.status).toBe(403);
+    expect((await chatRoute(post("http://x/api/chat", body, { "Sec-Fetch-Site": "cross-site" }))).status).toBe(403);
+    expect((await chatRoute(post("http://x/api/chat", body, { Origin: "not a url" }))).status).toBe(403);
+    // A plain HTML form can only send form or text bodies.
+    const form = new Request("http://x/api/chat", { method: "POST", body: "message=hi", headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+    expect((await chatRoute(form)).status).toBe(403);
+    // The page itself, on the same origin, is allowed.
+    expect((await chatRoute(post("http://x/api/chat", body, { Origin: "http://x", "Sec-Fetch-Site": "same-origin" }))).status).toBe(200);
+  });
+
   it("rateLimited opens again after the window", () => {
     expect(rateLimited("k", 2, 0)).toBe(false);
     expect(rateLimited("k", 2, 1)).toBe(false);

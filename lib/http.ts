@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Shared request handling for every API route: per-client rate limits, a same-origin guard for
+ * writes, bounded JSON bodies and uniform errors that never leak internals.
+ */
 import { NextResponse } from "next/server";
 
 const WINDOW_MS = 60_000;
@@ -17,13 +21,39 @@ export function rateLimited(key: string, limit: number, now = Date.now()): boole
   return false;
 }
 
+/** Forget all rate-limit history. Used by tests. */
 export function resetRateLimits(): void {
   hits.clear();
 }
 
+/**
+ * The caller's address for rate limiting. Netlify's client IP header is set by the edge and cannot be forged;
+ * otherwise the last X-Forwarded-For entry is used, because it is added by the proxy and the first one is client-controlled.
+ */
 function clientKey(req: Request, bucket: string): string {
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return `${bucket}:${forwarded || "local"}`;
+  const trusted = req.headers.get("x-nf-client-connection-ip") ?? req.headers.get("x-real-ip");
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  return `${bucket}:${trusted?.trim() || forwarded || "local"}`;
+}
+
+/**
+ * Reject writes that another website triggers in the visitor's browser (cross-site request forgery).
+ * Browsers mark such requests with Sec-Fetch-Site or an Origin from another host; a JSON content type is
+ * also required, which plain HTML forms cannot send. Server-to-server calls without these headers pass.
+ */
+function crossSiteWrite(req: Request): boolean {
+  if (req.method === "GET" || req.method === "HEAD") return false;
+  if (req.headers.get("sec-fetch-site") === "cross-site") return true;
+  const origin = req.headers.get("origin");
+  if (origin && origin !== "null") {
+    try {
+      if (new URL(origin).host !== new URL(req.url).host) return true;
+    } catch {
+      return true; // An Origin that is not a URL is not ours.
+    }
+  }
+  const type = req.headers.get("content-type");
+  return type !== null && !type.toLowerCase().startsWith("application/json");
 }
 
 const MAX_BODY_BYTES = 10_000;
@@ -48,6 +78,9 @@ export async function handle(
   { bucket, limit, cache }: { bucket: string; limit: number; cache?: string },
   run: () => Promise<unknown>,
 ): Promise<NextResponse> {
+  if (crossSiteWrite(req)) {
+    return NextResponse.json({ error: "This request must come from the SaafSaans page." }, { status: 403 });
+  }
   if (rateLimited(clientKey(req, bucket), limit)) {
     return NextResponse.json(
       { error: "Too many requests. Please wait a minute and try again." },

@@ -1,5 +1,6 @@
 import { CATEGORIES, formatHour, type ForecastHour, type TimeWindow } from "@/lib/aqi";
 
+/** One hourly bar of the forecast chart, in SVG coordinates. */
 export interface Bar {
   /** Left edge, width, top and height of the bar in pixels. */
   x: number;
@@ -13,6 +14,7 @@ export interface Bar {
   inWorst: boolean;
 }
 
+/** Everything needed to draw the forecast chart at a given size. */
 export interface BarChart {
   width: number;
   height: number;
@@ -94,6 +96,7 @@ export function buildBars(
   return { width, height, left, right, top, bottom, step, yMax, bars, gridlines, ticks, best: region(bi), worst: region(wi) };
 }
 
+/** A compact 24-hour line for the hero, with its points and the cleanest window's span. */
 export interface Spark {
   /** Smooth line through every hour, in a width by height box with `pad` kept clear at top and bottom. */
   path: string;

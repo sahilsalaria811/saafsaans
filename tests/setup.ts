@@ -28,6 +28,8 @@ if (typeof window !== "undefined") {
   globalThis.IntersectionObserver ??= NoopObserver as unknown as typeof IntersectionObserver;
   globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver;
   Element.prototype.scrollTo ??= function scrollTo() {};
+  // jsdom has no 2D canvas. The airflow animation already does nothing without a context, so say so quietly.
+  HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
 
   // jsdom has no modal dialog support; this mirrors the parts the UI relies on (open state and the close event).
   const dialog = HTMLDialogElement.prototype;

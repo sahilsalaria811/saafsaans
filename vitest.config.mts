@@ -11,7 +11,12 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.ts"],
+      // The root layout loads fonts through next/font, which only runs inside the Next.js compiler;
+      // `npm run build` exercises it instead.
+      exclude: ["app/layout.tsx"],
       reporter: ["text-summary", "text"],
+      // CI fails if coverage drops below these floors.
+      thresholds: { lines: 95, statements: 93, functions: 92, branches: 83 },
     },
   },
 });

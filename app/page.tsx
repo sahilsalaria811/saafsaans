@@ -24,6 +24,7 @@ const jsonLd = {
   ],
 };
 
+/** The single page: structured data for search engines, then the interactive assistant with a server-rendered footer. */
 export default function Home() {
   return (
     <>

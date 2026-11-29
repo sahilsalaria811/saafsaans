@@ -12,6 +12,7 @@ const STARTERS = [
   "Should I skip my morning run today?",
 ];
 
+/** Conversation state shared by the chat panel and its hook. */
 export interface ChatState {
   turns: ChatTurn[];
   busy: boolean;

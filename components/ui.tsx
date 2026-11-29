@@ -3,6 +3,7 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, type ComponentProps } from "react";
 
+/** Shared easing curve for entrances and transitions. */
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Fetch JSON from our API and surface its error message. */
@@ -13,6 +14,7 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
+/** POST JSON to one of the app's own API routes and return the parsed response, or throw its error message. */
 export const post = <T,>(url: string, body: unknown, signal?: AbortSignal) =>
   api<T>(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
 
@@ -45,6 +47,7 @@ const BUTTON_STYLES = {
   quiet: "text-ink hover:bg-surface-2",
 } as const;
 
+/** The app's button in its three variants, with a busy state that keeps the label for screen readers. */
 export function Button({ variant = "primary", busy = false, className = "", children, disabled, ...rest }: ButtonProps) {
   return (
     <button
@@ -75,6 +78,8 @@ export function LevelChip({ level, className = "" }: { level: number; className?
   );
 }
 
+/** Class names for a raised card. */
 export const card = "rounded-card border border-line bg-surface shadow-card";
+/** Class names for a text field. */
 export const field =
   "min-h-11 w-full rounded-field border border-line-strong bg-surface px-3.5 text-base text-ink placeholder:text-muted/70 transition-colors duration-200 hover:border-muted focus-visible:border-accent";

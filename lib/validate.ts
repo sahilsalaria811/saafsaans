@@ -2,6 +2,7 @@ import { COMMUTE_MODES, COOKING_FUELS, DEFAULT_PROFILE, SWAP_IDS, type Household
 
 const HOUSEHOLD_FLAGS: readonly HouseholdFlag[] = ["children", "elderly", "respiratory", "heart", "pregnant"];
 
+/** Languages plans and answers can be written in. */
 export const LANGUAGES = {
   en: "English",
   hi: "Hindi",
@@ -11,8 +12,10 @@ export const LANGUAGES = {
   te: "Telugu",
   pa: "Punjabi",
 } as const;
+/** A supported language code. */
 export type Language = keyof typeof LANGUAGES;
 
+/** Bad input from the client. Routes turn it into a 400 with this message. */
 export class ValidationError extends Error {
   readonly status = 400;
   constructor(message: string) {
@@ -39,10 +42,12 @@ function numberIn(value: unknown, min: number, max: number, name: string): numbe
   return n;
 }
 
+/** Latitude and longitude from a request, each checked to be a number within range. */
 export function parseCoords(lat: unknown, lon: unknown): { lat: number; lon: number } {
   return { lat: numberIn(lat, -90, 90, "lat"), lon: numberIn(lon, -180, 180, "lon") };
 }
 
+/** A place search query, trimmed and bounded. */
 export function parseQuery(q: unknown): string {
   const text = cleanText(q, 80);
   if (text.length < 2) throw new ValidationError("Enter at least 2 characters to search for a place.");
@@ -51,6 +56,7 @@ export function parseQuery(q: unknown): string {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
+/** A household profile from untrusted input. Unknown values fall back to defaults. */
 export function parseProfile(input: unknown): Profile {
   const src = isRecord(input) ? input : {};
   const household = Array.isArray(src.household) ? HOUSEHOLD_FLAGS.filter((flag) => (src.household as unknown[]).includes(flag)) : [];
@@ -75,18 +81,21 @@ export function parseProfile(input: unknown): Profile {
   };
 }
 
+/** A named point. */
 export interface Place {
   name: string;
   lat: number;
   lon: number;
 }
 
+/** A validated request for a plan. */
 export interface PlanRequest {
   place: Place;
   profile: Profile;
   language: Language;
 }
 
+/** Validate a plan request body. */
 export function parsePlanRequest(body: unknown): PlanRequest {
   const src = isRecord(body) ? body : {};
   const place = isRecord(src.place) ? src.place : {};
@@ -97,16 +106,19 @@ export function parsePlanRequest(body: unknown): PlanRequest {
   };
 }
 
+/** One message in the chat history. */
 export interface ChatTurn {
   role: "user" | "model";
   text: string;
 }
 
+/** A validated chat request: the plan inputs plus the question and recent history. */
 export interface ChatRequest extends PlanRequest {
   message: string;
   history: ChatTurn[];
 }
 
+/** Validate a chat request body, keeping only recent, well-formed history. */
 export function parseChatRequest(body: unknown): ChatRequest {
   const base = parsePlanRequest(body);
   const src = isRecord(body) ? body : {};
@@ -122,11 +134,13 @@ export function parseChatRequest(body: unknown): ChatRequest {
   return { ...base, message, history };
 }
 
+/** A validated pledge: the city and the known swaps chosen. */
 export interface PledgeRequest {
   city: string;
   swaps: string[];
 }
 
+/** Validate a pledge body, keeping only known swaps. */
 export function parsePledgeRequest(body: unknown): PledgeRequest {
   const src = isRecord(body) ? body : {};
   const city = cleanText(src.city, 60);

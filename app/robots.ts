@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 
+/** robots.txt: crawlers and named AI answer engines may read the site and llms.txt, but not the API. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [

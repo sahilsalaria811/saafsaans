@@ -13,6 +13,7 @@ const serif = Instrument_Serif({
   display: "swap",
 });
 
+/** Title, description, canonical URL, Open Graph and Twitter cards, and robots directives for the page. */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: SITE.title, template: `%s | ${SITE.name}` },
@@ -47,6 +48,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, address: false, email: false },
 };
 
+/** Theme colours for the browser UI in light and dark mode. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -57,6 +59,7 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Root HTML shell: language, fonts, the skip link and the page content. */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-IN" className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} antialiased`}>

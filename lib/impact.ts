@@ -7,9 +7,12 @@
  */
 
 export type CommuteMode = "car" | "carpool" | "ev" | "two_wheeler" | "auto" | "bus" | "metro" | "walk_cycle" | "wfh";
+/** Cooking fuels the model knows, from cleanest to smokiest. */
 export type CookingFuel = "induction" | "lpg" | "kerosene" | "biomass";
+/** Household members who need extra care in smog. */
 export type HouseholdFlag = "children" | "elderly" | "respiratory" | "heart" | "pregnant";
 
+/** The household answers the plan and the impact model use. */
 export interface Profile {
   household: HouseholdFlag[];
   commuteMode: CommuteMode;
@@ -38,6 +41,7 @@ interface ModeFactors {
   open: boolean;
 }
 
+/** Exposure and CO₂ factors per commute mode. */
 export const COMMUTE_MODES: Record<CommuteMode, ModeFactors> = {
   car: { label: "Car, petrol or diesel", co2: 170, exposure: 0.6, breath: 0.6, open: false },
   carpool: { label: "Carpool", co2: 85, exposure: 0.6, breath: 0.6, open: false },
@@ -58,6 +62,7 @@ export const COOKING_FUELS: Record<CookingFuel, { label: string; extra: number }
   biomass: { label: "Wood, dung or coal", extra: 300 },
 };
 
+/** Shared factors of the exposure model: breathing rates, indoor ratios, mask and purifier effects, the cigarette equivalent. */
 export const MODEL = {
   restBreath: 0.5,
   exerciseBreath: 2.5,
@@ -77,6 +82,7 @@ export const MODEL = {
   seasonDays: 90,
 } as const;
 
+/** A typical household, used until the visitor answers. */
 export const DEFAULT_PROFILE: Profile = {
   household: [],
   commuteMode: "two_wheeler",
@@ -93,6 +99,7 @@ export const DEFAULT_PROFILE: Profile = {
 
 const round = (n: number, digits = 0) => Math.round(n * 10 ** digits) / 10 ** digits;
 
+/** A day's estimated inhaled PM2.5, cigarette equivalent and commute CO₂. */
 export interface DayEstimate {
   doseUg: number;
   cigarettes: number;
@@ -137,6 +144,7 @@ export function estimateDay(profile: Profile, pm25: number): DayEstimate {
   };
 }
 
+/** A change the household could make, and how it alters the profile. */
 export interface Swap {
   id: string;
   label: string;
@@ -196,6 +204,7 @@ const SWAPS: readonly Swap[] = [
   },
 ];
 
+/** Every swap's id, for validating pledges. */
 export const SWAP_IDS = SWAPS.map((s) => s.id);
 
 /** Apply a set of swap ids to a profile in a stable order. */
@@ -204,6 +213,7 @@ export function applySwaps(profile: Profile, ids: readonly string[]): Profile {
   return SWAPS.filter((s) => wanted.has(s.id)).reduce((p, s) => (s.when(p) ? s.apply(p) : p), profile);
 }
 
+/** The day before and after a set of swaps, with the savings. */
 export interface Comparison {
   before: DayEstimate;
   after: DayEstimate;
@@ -231,6 +241,7 @@ export function compare(profile: Profile, ids: readonly string[], pm25: number):
   };
 }
 
+/** The effect of one swap on its own. */
 export interface SwapEffect {
   id: string;
   label: string;

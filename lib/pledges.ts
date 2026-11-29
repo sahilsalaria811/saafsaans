@@ -1,5 +1,6 @@
 import { citySlug } from "./validate";
 
+/** Anonymous pledge totals for one city: households and counts per swap. */
 export interface CityPledges {
   city: string;
   households: number;

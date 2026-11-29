@@ -106,6 +106,7 @@ function Pollutants({ air }: { air: AirReport }) {
   );
 }
 
+/** The live AQI card: a speedometer gauge, the band, health advice and the six pollutants, with loading and error states. */
 export function AqiHero({
   placeName,
   air,

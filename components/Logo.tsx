@@ -16,6 +16,7 @@ export function LogoMark({ className = "size-8", tone = "brand" }: { className?:
   );
 }
 
+/** The brand mark with the SaafSaans wordmark. */
 export function Logo() {
   return (
     <span className="inline-flex items-center gap-2.5 text-[1.05rem] font-semibold tracking-tight">

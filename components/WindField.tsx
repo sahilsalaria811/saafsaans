@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+/** What drives the airflow animation: the AQI band, the live wind and an optional line colour. */
 export interface WindInput {
   /** AQI band 0 (Good) to 5 (Severe). */
   level: number;
@@ -12,7 +13,8 @@ export interface WindInput {
   color?: [number, number, number];
 }
 
-interface Params {
+/** Parameters of the flow field for one reading. */
+export interface Params {
   dirX: number;
   dirY: number;
   speed: number;
@@ -43,7 +45,7 @@ function hexToRgb(value: string): [number, number, number] | null {
 }
 
 /** Maps the live air to field parameters. Clean air is sparse, quick and cool; severe air is dense, slow and tinted. */
-function targetFor(input: WindInput): Params {
+export function targetFor(input: WindInput): Params {
   const level = clamp(Math.round(input.level), 0, 5);
   const from = input.directionDeg ?? FALLBACK.directionDeg;
   const kmh = input.speedKmh ?? FALLBACK.speedKmh;

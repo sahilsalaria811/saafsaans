@@ -3,6 +3,7 @@
  * Concentrations are µg/m³, except CO which is mg/m³.
  */
 export type PollutantKey = "pm2_5" | "pm10" | "no2" | "o3" | "so2" | "co";
+/** Concentrations by pollutant: µg/m³, except CO in mg/m³. Missing pollutants are left out. */
 export type Pollutants = Partial<Record<PollutantKey, number>>;
 
 /** Each row: [concLow, concHigh, indexLow, indexHigh]. */
@@ -59,8 +60,10 @@ const BREAKPOINTS: Record<PollutantKey, readonly Row[]> = {
   ],
 };
 
+/** The six pollutants on the India NAQI scale. */
 export const POLLUTANT_KEYS = Object.keys(BREAKPOINTS) as PollutantKey[];
 
+/** Display names for the pollutants, with subscripts. */
 export const POLLUTANT_LABELS: Record<PollutantKey, string> = {
   pm2_5: "PM2.5",
   pm10: "PM10",
@@ -70,6 +73,7 @@ export const POLLUTANT_LABELS: Record<PollutantKey, string> = {
   co: "CO",
 };
 
+/** One NAQI band: its level (0 to 5), name, upper AQI bound and health advice. */
 export interface Category {
   level: 0 | 1 | 2 | 3 | 4 | 5;
   max: number;
@@ -77,6 +81,7 @@ export interface Category {
   advice: string;
 }
 
+/** The six India NAQI bands, from Good to Severe, as published by CPCB. */
 export const CATEGORIES: readonly Category[] = [
   { level: 0, max: 50, label: "Good", advice: "Air is clean. Enjoy outdoor time and air out your home." },
   { level: 1, max: 100, label: "Satisfactory", advice: "Fine for most people. Sensitive people may feel minor discomfort." },
@@ -108,10 +113,12 @@ export function subIndex(pollutant: PollutantKey, concentration: unknown): numbe
   return 500;
 }
 
+/** The NAQI band an AQI value falls in. */
 export function categoryFor(aqi: number): Category {
   return CATEGORIES.find((c) => aqi <= c.max) ?? CATEGORIES[CATEGORIES.length - 1];
 }
 
+/** An overall AQI with its band and the pollutant that set it. */
 export interface AqiResult {
   aqi: number;
   dominant: PollutantKey;
@@ -137,6 +144,7 @@ export function computeAqi(pollutants: Pollutants): AqiResult | null {
   return { aqi, dominant, subIndices, category: categoryFor(aqi) };
 }
 
+/** One hour of the forecast: local time, AQI, band and PM2.5. */
 export interface ForecastHour {
   time: string;
   hour: number;
@@ -145,6 +153,7 @@ export interface ForecastHour {
   pm2_5: number;
 }
 
+/** A two-hour window of the forecast and its average AQI. */
 export interface TimeWindow {
   start: string;
   startHour: number;
@@ -191,6 +200,7 @@ export function formatClock(iso: string): string {
   return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? "am" : "pm"}`;
 }
 
+/** A window as "2 pm to 4 pm", or "not available". */
 export function formatWindow(window: TimeWindow | null): string {
   return window ? `${formatHour(window.startHour)} to ${formatHour(window.endHour)}` : "not available";
 }

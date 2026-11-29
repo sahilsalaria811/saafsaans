@@ -98,6 +98,9 @@ describe("Forecast", () => {
     await user.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     const table = screen.getByRole("table", { name: "Hourly air quality forecast" });
+    // The table scrolls, so its region is focusable and named for keyboard users (WCAG 2.1.1).
+    const region = screen.getByRole("region", { name: "Hourly forecast table" });
+    expect(region.getAttribute("tabindex")).toBe("0");
     // One header row plus one row per forecast hour.
     expect(within(table).getAllByRole("row")).toHaveLength(hours.length + 1);
   });

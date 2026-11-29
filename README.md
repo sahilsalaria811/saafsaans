@@ -41,15 +41,18 @@ One page that reads top to bottom, with a menu that jumps to each part and an as
 ## Approach and logic
 
 ```
-Browser (Next.js, React 19)
-   |  /api/air      -> lib/air.ts        Google Air Quality API (current) + Open-Meteo CAMS (forecast, wind, weather)
-   |  /api/geocode  -> lib/air.ts        place search (Open-Meteo) and area names for coordinates (Google Geocoding, then OpenStreetMap)
-   |                   lib/aqi.ts        India NAQI sub-indices, category, clean/dirty windows
-   |  /api/plan     -> lib/assistant.ts  Gemini with a JSON schema, grounded in a DATA block
-   |  /api/chat     -> lib/assistant.ts  Gemini follow-ups with the same grounding
-   |  /api/pledges  -> lib/pledges.ts    anonymous per-city counters
+Browser (Next.js, React 19)                        every route goes through lib/http.ts (rate limit, CSRF guard, safe errors)
+   |  /api/air      -> lib/air.ts         Google Air Quality API (current) + Open-Meteo CAMS (forecast, wind, weather)
+   |  /api/geocode  -> lib/geocode.ts     place search (Open-Meteo) and area names (Google Geocoding, then OpenStreetMap)
+   |                   lib/upstream.ts    fetch with timeout and one retry, cache with stale-if-error
+   |                   lib/aqi.ts         India NAQI sub-indices, band, cleanest and dirtiest windows
+   |  /api/plan     -> lib/assistant.ts   plan: Gemini with a JSON schema (lib/prompts.ts, lib/gemini.ts),
+   |                                      output guards (lib/plan.ts), rule-based fallback (lib/rulesPlan.ts)
+   |  /api/chat     -> lib/assistant.ts   follow-up answers with the same grounding
+   |  /api/pledges  -> lib/pledges.ts     anonymous per-city counters
    |
    +- lib/impact.ts  one deterministic exposure model shared by server and browser
+   +- components/    page state in hooks/, features in hero/, forecast/, plan/, impact/, compass/, wizard/, search/
 ```
 
 Built with Next.js 16 (App Router), React 19, TypeScript in strict mode, Tailwind CSS 4 and Motion. All model and upstream calls run on the server.
@@ -95,12 +98,12 @@ npm run dev
 Open http://localhost:3000. Without a Gemini key the app still works using the rules engine.
 
 ```bash
-npm run check     # typecheck, lint and all 145 tests (Vitest)
-npm run coverage  # the same tests with a coverage report
+npm run check     # typecheck, lint (zero warnings), format check and all 221 tests
+npm run coverage  # the same tests with coverage (97% of lines) and CI floors
 npm run build
 ```
 
-Every push and pull request to `main` runs the same checks plus a production build in GitHub Actions (`.github/workflows/ci.yml`), with a read-only token and no secrets.
+GitHub Actions runs `npm audit`, the checks, coverage and a production build on every push and pull request ([ci.yml](.github/workflows/ci.yml)). CodeQL scans for security issues ([codeql.yml](.github/workflows/codeql.yml)), and dependency review guards pull requests ([dependency-review.yml](.github/workflows/dependency-review.yml)).
 
 ### Deploy to Netlify
 
@@ -113,13 +116,22 @@ npx netlify-cli deploy --prod
 
 Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=10000` in the site's environment variables. Gemini needs a deadline of at least 10 seconds; if it is slower, the rule-based answer is used instead. `GET /api/health` reports whether the AI model is configured.
 
-## Quality notes
+## Quality
 
-- **Security.** API keys stay on the server and are read from environment variables at runtime, never bundled. A Content Security Policy limits scripts, styles, images, fonts and connections to this origin (inline scripts are allowed because Next.js needs them for hydration; no third-party script runs), plus `nosniff`, frame denial, HSTS, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` headers. Images are served only from local files. Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header so no shared cache keeps them. Every input is validated and bounded on the server (enums, numeric ranges, text length, body size). Per-client rate limits on every route. User notes are passed to the model as data with an explicit instruction not to follow them. Model output is rendered as text only and normalised to the house style (no em or en dashes). Errors never leak internals; when Gemini fails, only its error message is logged on the server, never request data or keys. `npm audit` reports no known vulnerabilities in production dependencies.
-- **Efficiency.** Statically prerendered page with client islands. Air data is cached on the server for ten minutes per rounded location and at the CDN for five minutes, keyed on the query so each place gets its own reading; place search is cached for an hour. Responses are compressed (Brotli or gzip). Photographs are served as AVIF or WebP at the right size with blur placeholders, and only the hero loads eagerly. The airflow canvas caps its particle count, runs outside React, pauses when the tab is hidden or the hero is off-screen, and draws one still frame under reduced motion. Upstream calls time out, retry once, and fall back to the last good reading for up to six hours if a provider is down. Gemini calls stay small: the fixed system prompt is sent first so Gemini's automatic prompt caching can reuse it, live data follows as one compact block, and chat answers are capped at 120 words.
-- **Testing.** 145 Vitest tests in 14 files, about 99% line coverage of `lib/` (all business logic). Unit and route tests cover NAQI maths, gauge and chart geometry, the impact model, validation, Gemini prompt grounding, model failover and fallbacks, upstream failures, caching headers, rate limiting, every API route and the SEO files, with all network calls mocked. Component and journey tests (React Testing Library in jsdom) drive the real UI by role and accessible name: the AQI card's loading, error and retry states, the wind compass, the forecast table, the chat and its error alert, all four steps of the plan wizard, the location search's suggestions, keyboard choice and empty results, and the plan side panel's WhatsApp share and copy. GitHub Actions runs typecheck, lint, tests and a production build on every push.
-- **Accessibility.** Semantic landmarks, skip link, labelled controls, visible focus, 44 px targets, live regions for results, an ARIA combobox for place search, native modal dialogs for the plan builder (with a labelled step indicator) and the plan panel, a keyboard-operable chart with a table alternative, an FAQ accordion built on buttons with `aria-expanded`, a focus-managed assistant dialog, colour never used alone, light and dark themes designed for AA contrast, and full `prefers-reduced-motion` support. Automated axe-core checks run on nine components in their key states (with a control test that proves the scan catches real violations); colour contrast is checked by hand because jsdom cannot compute it.
-- **SEO and AI search.** Title, description, canonical, Open Graph and Twitter cards with a share image and alt text, `robots.txt` (crawlers and named AI answer engines may read the site, not the API), `sitemap.xml`, `llms.txt` describing the app for AI agents, a web manifest with SVG and Apple icons, `en-IN` language, and JSON-LD for the web app and the FAQ.
+Each evaluation area has its own page with the evidence: file paths, tests and measured numbers.
+
+| Area                                      | Summary                                                                                                                                                                                             |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Code quality](CODE_QUALITY.md)           | Single-purpose modules grouped by feature, strict TypeScript, and lint limits on complexity (12), file length (250) and parameters (4) with zero warnings. Architecture rules are enforced by tests |
+| [Security](SECURITY.md)                   | Server-only key, validated and bounded input, CSRF guard on writes, spoof-resistant rate limits, CSP and six more security headers, CodeQL, `npm audit` and Dependabot                              |
+| [Efficiency](EFFICIENCY.md)               | Prerendered page, one request per reading, parallel upstream calls, server and CDN caching, prompts laid out for caching, WebP photos. Lighthouse Performance 90                                    |
+| [Testing](TESTING.md)                     | 221 tests in 21 files: unit, route, component, full-page journey, accessibility and architecture. 97% line coverage with floors enforced in CI                                                      |
+| [Accessibility](ACCESSIBILITY.md)         | WCAG 2.2 AA. 0 axe-core violations in 22 real-browser scans across themes, widths and states. Lighthouse Accessibility 100                                                                          |
+| [Problem alignment](PROBLEM_ALIGNMENT.md) | Every challenge requirement mapped to the feature, the code and the tests                                                                                                                           |
+
+Design decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+**SEO and AI search.** Title, description, canonical, Open Graph and Twitter cards with a share image and alt text, `robots.txt` (crawlers and named AI answer engines may read the site, not the API), `sitemap.xml`, `llms.txt` for AI agents, a web manifest with SVG and Apple icons, `en-IN` language, and JSON-LD for the web app and the FAQ. Lighthouse SEO and Best Practices are both 100.
 
 ## Assumptions
 
@@ -132,3 +144,7 @@ Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=10000`
 ## Credits
 
 Photographs from [Unsplash](https://unsplash.com) under the Unsplash License, served from `public/images`.
+
+## Licence
+
+[MIT](LICENSE)

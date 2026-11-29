@@ -16,7 +16,20 @@ The same contact is published at [`/.well-known/security.txt`](https://saaf-saan
 - **Errors.** Clients get a short, safe message. Only the model's error message is logged on the server, never request data or keys.
 - **Headers.** A Content Security Policy limits every source to this origin (inline scripts are allowed because Next.js needs them for hydration), plus HSTS, `nosniff`, frame denial, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 - **Privacy.** Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header. Pledges store anonymous per-city counts only.
-- **Dependencies.** CI fails on known high-severity vulnerabilities in production dependencies (`npm audit`), and Dependabot proposes updates weekly.
+- **Dependencies.** CI fails on known high-severity vulnerabilities in production dependencies (`npm audit`). Dependabot proposes updates weekly, and the dependency-review workflow blocks pull requests that add a vulnerable or copyleft-licensed package.
+- **Static analysis.** CodeQL (`security-extended` queries) scans the TypeScript on every push, every pull request and weekly.
+
+## Where each protection is tested
+
+| Protection                                                                                   | Test                                                                                               |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Cross-site writes refused (foreign `Origin`, `Sec-Fetch-Site: cross-site`, HTML-form bodies) | [tests/server.test.ts](tests/server.test.ts)                                                       |
+| A forged `X-Forwarded-For` prefix cannot dodge the rate limit; the edge's client IP wins     | [tests/server.test.ts](tests/server.test.ts)                                                       |
+| Input validation and the body size limit                                                     | [tests/validate.test.ts](tests/validate.test.ts), [tests/server.test.ts](tests/server.test.ts)     |
+| The health check reports whether AI is configured, never the key                             | [tests/server.test.ts](tests/server.test.ts)                                                       |
+| Model output sanitised and bounded; user notes treated as data                               | [tests/assistant.test.ts](tests/assistant.test.ts), [tests/modules.test.ts](tests/modules.test.ts) |
+| Server-only modules never imported into browser code; environment read in four modules only  | [tests/conventions.test.ts](tests/conventions.test.ts)                                             |
+| Raw HTML only in the escaped JSON-LD                                                         | [tests/conventions.test.ts](tests/conventions.test.ts)                                             |
 
 ## Known limits
 

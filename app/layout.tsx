@@ -3,14 +3,17 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
+// The headline fonts are preloaded and "optional": on a normal connection they arrive before first paint; on a slow one
+// the size-matched fallback stays for that visit instead of swapping late, which would repaint the headline (the LCP).
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "optional" });
+// The monospace face only sets small labels, so it is not preloaded and swaps in when ready.
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap", preload: false });
 const serif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
-  display: "swap",
+  display: "optional",
 });
 
 /** Title, description, canonical URL, Open Graph and Twitter cards, and robots directives for the page. */

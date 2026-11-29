@@ -51,3 +51,6 @@ CLAUDE.md
 # Hosting CLIs
 .netlify/
 .vercel/
+
+# Vitest reporter output
+.vitest/

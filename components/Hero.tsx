@@ -38,6 +38,13 @@ export function Hero({
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.6, delay, ease: EASE },
   });
+  // The headline is the page's largest paint. It is visible in the server HTML and only slides, so the browser can
+  // paint it straight away instead of waiting for JavaScript to fade it in.
+  const rise = (delay: number) => ({
+    initial: reduce ? false : ({ y: 14 } as const),
+    animate: { y: 0 },
+    transition: { duration: 0.6, delay, ease: EASE },
+  });
 
   return (
     <section ref={ref} id="air" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
@@ -46,7 +53,7 @@ export function Hero({
       <div className="mx-auto grid min-h-[100svh] max-w-6xl content-center gap-8 px-4 pb-10 pt-24 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-center lg:gap-12 lg:pb-12 lg:pt-24">
         <div className="min-w-0">
           <motion.h1
-            {...enter(0)}
+            {...rise(0)}
             id="hero-title"
             className="text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-6xl lg:text-[4.25rem]"
           >
@@ -54,7 +61,7 @@ export function Hero({
             <br />
             Breathe <span className="accent-word text-accent">easier.</span>
           </motion.h1>
-          <motion.p {...enter(0.06)} className="mt-4 max-w-md text-base leading-relaxed text-ink/75 sm:text-lg">
+          <motion.p {...rise(0.06)} className="mt-4 max-w-md text-base leading-relaxed text-ink/75 sm:text-lg">
             Live air quality for your area, a day plan for your family, and the exact effect of every change you make.
           </motion.p>
           <motion.div {...enter(0.12)} className="mt-6 max-w-xl">

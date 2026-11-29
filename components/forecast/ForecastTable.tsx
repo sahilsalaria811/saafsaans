@@ -6,7 +6,14 @@ import { LevelChip } from "../ui";
 export function ForecastTable({ air, id }: { air: AirReport; id: string }) {
   const bestStart = air.bestWindow?.start;
   return (
-    <div id={id} className="mt-4 max-h-80 overflow-auto rounded-card border border-line">
+    // The table scrolls, so its container takes focus and has a name: keyboard users can scroll it (WCAG 2.1.1).
+    <div
+      id={id}
+      role="region"
+      aria-label="Hourly forecast table"
+      tabIndex={0}
+      className="mt-4 max-h-80 overflow-auto rounded-card border border-line"
+    >
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Hourly air quality forecast</caption>
         <thead className="sticky top-0 z-10 bg-surface-2 text-xs text-muted">

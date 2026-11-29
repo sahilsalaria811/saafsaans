@@ -1,5 +1,7 @@
 # SaafSaans: Urban Air Quality Assistant
 
+[![CI](https://github.com/sahilsalaria811/saafsaans/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilsalaria811/saafsaans/actions/workflows/ci.yml) · Live: https://saaf-saans.netlify.app
+
 **PromptWars Virtual, Challenge 6.** A GenAI assistant that helps families and communities get through severe winter smog. It reads the live air for your street, builds a low-emission day plan around it with Gemini, and shows the direct impact of every choice in numbers.
 
 "Saaf saans" means "clean breath" in Hindi.
@@ -43,7 +45,7 @@ Browser (Next.js, React 19)
    |                   lib/aqi.ts        India NAQI sub-indices, category, clean/dirty windows
    |  /api/plan     -> lib/assistant.ts  Gemini with a JSON schema, grounded in a DATA block
    |  /api/chat     -> lib/assistant.ts  Gemini follow-ups with the same grounding
-   |  /api/pledges  -> lib/pledges.ts    Cloud Firestore aggregate counters
+   |  /api/pledges  -> lib/pledges.ts    anonymous per-city counters
    |
    +- lib/impact.ts  one deterministic exposure model shared by server and browser
 ```
@@ -74,7 +76,6 @@ All factors live in one file (`lib/impact.ts`) with unit tests.
 | **Gemini API** (`@google/genai`) | Structured plan generation with `responseJsonSchema`, multilingual output, grounded follow-up chat. |
 | **Google Air Quality API** (Maps Platform) | Current pollutant concentrations when `GOOGLE_MAPS_API_KEY` is set. |
 | **Google Geocoding API** (Maps Platform) | Names the neighbourhood for **Near me** when the same key is set. OpenStreetMap Nominatim is the fallback. |
-| **Cloud Firestore** (Firebase Admin SDK) | Anonymous neighbourhood pledge counters with atomic increments. Rules deny all direct client access. |
 | **Netlify** | Hosting: the page is prerendered and served from the CDN; API routes run as serverless functions with the key kept in environment variables. |
 
 Open-Meteo (CAMS) provides the hourly forecast and is the automatic fallback for current readings.
@@ -90,11 +91,11 @@ npm run dev
 Open http://localhost:3000. Without a Gemini key the app still works using the rules engine.
 
 ```bash
-npm test          # 112 unit and route tests (Vitest)
-npm run lint
-npm run typecheck
+npm run check     # typecheck, lint and the 112 unit and route tests (Vitest)
 npm run build
 ```
+
+Every push and pull request to `main` runs the same checks plus a production build in GitHub Actions (`.github/workflows/ci.yml`), with a read-only token and no secrets.
 
 ### Deploy to Netlify
 
@@ -119,7 +120,7 @@ Set `GEMINI_API_KEY` (scope: Functions), `SITE_URL` and `MODEL_TIMEOUT_MS=10000`
 
 - AQI uses current concentrations with NAQI breakpoints, so it is indicative rather than the official 24-hour average.
 - The impact model uses rounded factors from published ranges. It is for comparing choices, not for medical or regulatory use.
-- Pledge counts use an in-memory store unless `PLEDGE_STORE=firestore` is set.
+- Pledge counts are held in memory per server instance (counts only, no personal data). `lib/pledges.ts` defines a `PledgeStore` interface so a database can be plugged in for durable counts.
 - Rate limits and caches are per instance.
 - This is guidance, not medical advice.
 

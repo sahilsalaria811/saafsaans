@@ -1,6 +1,6 @@
 import { COMMUTE_MODES, COOKING_FUELS, DEFAULT_PROFILE, SWAP_IDS, type HouseholdFlag, type Profile } from "./impact";
 
-export const HOUSEHOLD_FLAGS: readonly HouseholdFlag[] = ["children", "elderly", "respiratory", "heart", "pregnant"];
+const HOUSEHOLD_FLAGS: readonly HouseholdFlag[] = ["children", "elderly", "respiratory", "heart", "pregnant"];
 
 export const LANGUAGES = {
   en: "English",

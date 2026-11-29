@@ -13,7 +13,7 @@ import { EASE } from "./ui";
 export const STILL_KMH = 6;
 
 /** Wind strength bands as they matter for smog, with the speed (km/h) each one starts at. */
-export const STRENGTHS = [
+const STRENGTHS = [
   { from: 0, label: "Still" },
   { from: STILL_KMH, label: "Light" },
   { from: 15, label: "Breezy" },

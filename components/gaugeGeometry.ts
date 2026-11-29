@@ -1,7 +1,7 @@
 import { CATEGORIES } from "@/lib/aqi";
 
 /** The gauge sweeps 240 degrees, from lower left (-120) over the top (0) to lower right (+120). */
-export const SWEEP = 240;
+const SWEEP = 240;
 export const SCALE_MAX = 500;
 
 /** Angle in degrees (0 at the top, clockwise) for an AQI value, clamped to the scale. */

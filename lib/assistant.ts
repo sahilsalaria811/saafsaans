@@ -75,7 +75,7 @@ export async function firstAvailable(models: readonly string[], call: (model: st
 let cachedGenerate: Generate | null | undefined;
 
 /** Gemini client from an API key, or Google Cloud credentials when running on Cloud Run. */
-export function getGenerate(): Generate | null {
+function getGenerate(): Generate | null {
   if (cachedGenerate !== undefined) return cachedGenerate;
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   const useCloud = process.env.GOOGLE_GENAI_USE_ENTERPRISE === "true" || process.env.GOOGLE_GENAI_USE_VERTEXAI === "true";
@@ -110,7 +110,7 @@ const listOf = (properties: Record<string, typeof text>, minItems: number, maxIt
   items: { type: "object", properties, required: Object.keys(properties) },
 });
 
-export const PLAN_SCHEMA = {
+const PLAN_SCHEMA = {
   type: "object",
   properties: {
     headline: text,

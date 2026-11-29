@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   return handle(req, { bucket: "pledges-read", limit: 40 }, async () => {
     const city = cleanText(new URL(req.url).searchParams.get("city"), 60);
     if (!city) throw new ValidationError("A city is required.");
-    return (await getPledgeStore()).get(city);
+    return getPledgeStore().get(city);
   });
 }
 
@@ -15,6 +15,6 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   return handle(req, { bucket: "pledges-write", limit: 5 }, async () => {
     const { city, swaps } = parsePledgeRequest(await readJson(req));
-    return (await getPledgeStore()).add(city, swaps);
+    return getPledgeStore().add(city, swaps);
   });
 }

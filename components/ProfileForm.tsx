@@ -5,7 +5,7 @@ import { COMMUTE_MODES, COOKING_FUELS, type CommuteMode, type CookingFuel, type 
 import { LANGUAGES, type Language } from "@/lib/validate";
 import { field } from "./ui";
 
-export const HOUSEHOLD: { id: HouseholdFlag; label: string }[] = [
+const HOUSEHOLD: { id: HouseholdFlag; label: string }[] = [
   { id: "children", label: "Children" },
   { id: "elderly", label: "Elders" },
   { id: "respiratory", label: "Asthma or lung condition" },

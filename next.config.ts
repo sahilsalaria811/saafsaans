@@ -17,9 +17,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   poweredByHeader: false,
-  serverExternalPackages: ["firebase-admin"],
   images: {
     // Only local photographs are optimised; no remote hosts are allowed.
     formats: ["image/avif", "image/webp"],

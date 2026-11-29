@@ -43,9 +43,6 @@ next-env.d.ts
 !.env.example
 .playwright-mcp/
 
-# Firebase CLI
-.firebase/
-firebase-debug.log
 
 # Written by next dev for coding agents; not part of the app
 AGENTS.md

@@ -147,7 +147,7 @@ export interface Swap {
 }
 
 /** Candidate changes. `when` decides relevance, `apply` returns the changed profile. */
-export const SWAPS: readonly Swap[] = [
+const SWAPS: readonly Swap[] = [
   {
     id: "commute_metro",
     label: "Take the metro or bus instead of a private vehicle",

@@ -16,7 +16,7 @@ The same contact is published at [`/.well-known/security.txt`](https://saaf-saan
 - **Errors.** Clients get a short, safe message. Only the model's error message is logged on the server, never request data or keys.
 - **Headers.** A Content Security Policy limits every source to this origin (inline scripts are allowed because Next.js needs them for hydration), plus HSTS, `nosniff`, frame denial, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 - **Privacy.** Device coordinates are rounded, rate limited more tightly and returned with a `private` cache header. Pledges store anonymous per-city counts only.
-- **Dependencies.** CI fails on known high-severity vulnerabilities in production dependencies (`npm audit`). Dependabot proposes updates weekly, and the dependency-review workflow blocks pull requests that add a vulnerable or copyleft-licensed package.
+- **Dependencies.** CI fails on known high-severity vulnerabilities in production dependencies (`npm audit`), and the dependency-review workflow blocks pull requests that add a vulnerable or copyleft-licensed package. Automated update branches (Dependabot) are deliberately off: the challenge requires a single branch.
 - **Static analysis.** CodeQL (`security-extended` queries) scans the TypeScript on every push, every pull request and weekly.
 
 ## Where each protection is tested
